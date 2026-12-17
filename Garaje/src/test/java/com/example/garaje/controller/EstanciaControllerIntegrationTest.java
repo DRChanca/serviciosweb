@@ -40,7 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class EstanciaControllerIntegrationTest {
 
-    private static final String BASE = "/estancia";
+    private static final String BASE = "/parking/estancia";
     private static final String AUTH = "Authorization";
 
     @Autowired private MockMvc mockMvc;
@@ -183,7 +183,7 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(status().isOk());
     }
 
-    // ---------- POST /estancia ----------
+    // ---------- POST /parking/estancia ----------
 
     @Test
     void createSoloConMatriculaRegistraEntradaAhora() throws Exception {
@@ -296,7 +296,7 @@ class EstanciaControllerIntegrationTest {
         assertThat(estanciaRepository.count()).isZero();
     }
 
-    // ---------- GET /estancia, GET /estancia/{id} ----------
+    // ---------- GET /parking/estancia, GET /parking/estancia/{id} ----------
 
     @Test
     void findAllYFindByIdFuncionanYDevuelven404O400() throws Exception {
@@ -323,7 +323,7 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value(400));
     }
 
-    // ---------- PUT /estancia/{id} ----------
+    // ---------- PUT /parking/estancia/{id} ----------
 
     @Test
     void updateActualizaYControlaErrores() throws Exception {
@@ -384,7 +384,7 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value(404));
     }
 
-    // ---------- DELETE /estancia/{id} ----------
+    // ---------- DELETE /parking/estancia/{id} ----------
 
     @Test
     void deleteEliminaYDevuelve204O404() throws Exception {
@@ -400,7 +400,7 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value(404));
     }
 
-    // ---------- GET /estancia/dentro[/{profesionalId}] ----------
+    // ---------- GET /parking/estancia/dentro[/{profesionalId}] ----------
 
     @Test
     void cochesDentroGlobalOrdenadoPorLlegada() throws Exception {
@@ -442,7 +442,7 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // ---------- POST /estancia/sale ----------
+    // ---------- POST /parking/estancia/sale ----------
 
     @Test
     void saleRegistraSalidaYNormalizaMatricula() throws Exception {
@@ -507,7 +507,7 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(jsonPath("$.fieldErrors.matricula").exists());
     }
 
-    // ---------- GET /estancia/historial/{profesionalId} ----------
+    // ---------- GET /parking/estancia/historial/{profesionalId} ----------
 
     @Test
     void historialDevuelveEstanciasDelProfesionalOrdenadasDesc() throws Exception {

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Componentes y estados · Clínica Tilo</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../src/styles/base.css">
+<body>
+<div class="shell">
+<aside class="sidebar">
+<div class="row between">
+<a class="brand" href="index.html"><svg aria-hidden="true" class="mark" viewBox="0 0 32 32" fill="currentColor"><path transform="rotate(0 16 16)" d="M11 1H21V6Q21 14 11 14Z"/><path transform="rotate(90 16 16)" d="M11 1H21V6Q21 14 11 14Z"/><path transform="rotate(180 16 16)" d="M11 1H21V6Q21 14 11 14Z"/><path transform="rotate(270 16 16)" d="M11 1H21V6Q21 14 11 14Z"/></svg>Clínica Tilo</a>
+<button type="button" class="mobile-menu" aria-expanded="false" aria-controls="menu" onclick="this.closest('aside').classList.toggle('is-open');this.setAttribute('aria-expanded',this.closest('aside').classList.contains('is-open'))">Menú</button></div>
+<nav id="menu" class="nav">
+<a class="nav-item" href="personal.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M3 10L12 3 21 10V21H15V14H9V21H3Z"/></svg>Inicio</a>
+<a class="nav-item" href="agenda.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H12"/></svg>Agenda</a>
+<a class="nav-item" href="pacientes.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M3 4H21V20H3ZM7 9H11M7 14H17"/></svg>Pacientes</a>
+<a class="nav-item" href="profesionales.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M9 3H15V9H21V15H15V21H9V15H3V9H9Z"/></svg>Profesionales</a>
+<a class="nav-item" href="tratamientos.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M4 13L13 4A5 5 0 0 1 20 11L11 20A5 5 0 0 1 4 13ZM9 8L16 15"/></svg>Tratamientos</a>
+<a class="nav-item" href="nominas.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 3H19V21L15 19L12 21L9 19L5 21ZM9 9H15M9 13H14"/></svg>Nóminas</a>
+<a class="nav-item" href="coches.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M3 17V11L6 5H18L21 11V17ZM3 11H21M6 17V20M18 17V20M7 14H8M16 14H17"/></svg>Mis coches</a>
+</nav>
+<div class="account stack tight">Luis García<small>Médico</small>
+<a class="" href="login.html">Cerrar sesión</a></div>
+</aside>
+<main class="main stack">
+<div class="page-header">
+<div class="stack tight">
+<div class="eyebrow">Área profesional</div>
+<h1>Componentes y estados</h1></div></div>
+<div class="card stack">
+<h2>Acciones</h2>
+<div class="row between">
+<button type="button" class="btn-primary" onclick="">Guardar</button>
+<button type="button" class="" onclick="">Volver</button>
+<button type="button" class="btn-ghost" onclick="">Editar</button>
+<button type="button" class="btn-danger" onclick="">Eliminar</button>
+<button disabled>Guardando…</button>
+<button type="button" class="btn-primary" onclick="document.querySelector('dialog').showModal()">＋ Pedir cita</button></div>
+<dialog class="dialog" aria-labelledby="dt">
+<form method="dialog" class="stack">
+<h2 id="dt">Pedir cita</h2>
+<label class="field">Profesional<select class="input"><option>Luis García</option><option>Marta Díaz</option></select></label>
+<label class="field">Fecha y hora<input class="input" type="datetime-local" value="2027-01-20T11:00"></label>
+<div class="actions">
+<button>Volver</button>
+<button class="btn-primary">Confirmar cita</button></div></form></dialog>
+<div class="row between"><span class="badge badge-active">En curso</span><span class="badge badge-paused">Parado</span><span class="badge badge-">Finalizado</span><span class="badge badge-info">Médico</span><span class="badge badge-active">Enfermero/a</span></div>
+<div class="toolbar">
+<label class="field">Buscar por nombre<input class="input" type="search" value=""></label>
+<label class="field">Profesional<select class="input"><option>Luis García</option><option>Marta Díaz</option></select></label>
+<label class="field">Fecha y hora<input class="input" type="datetime-local" value=""></label></div>
+<label class="field">Nombre<input class="input" aria-invalid="true" aria-describedby="err"><span class="field-error" id="err">Escribe un nombre.</span></label>
+<table class="table">
+<thead>
+<tr><th scope="col">Ficha</th><th scope="col">Paciente</th></tr></thead>
+<tbody>
+<tr><td data-label="Ficha">#5</td><td data-label="Paciente">Ana López</td></tr></tbody></table>
+<div class="row between">
+<button type="button" class="" onclick="">Anterior</button>2 de 4
+<button type="button" class="" onclick="">Siguiente</button></div></div>
+<div class="card stack">
+<h2>Cargando</h2>
+<div class="skeleton"></div>
+<div class="skeleton"></div></div>
+<div class="card stack">
+<div class="empty stack">
+<h2>No tienes citas</h2>
+<a class="" href="citas.html">Pedir cita</a></div></div>
+<div class="alert">
+<div class="row between">No se ha podido conectar con el servidor
+<button type="button" class="" onclick="">Reintentar</button></div></div>
+<div class="card stack">
+<h2>403 · Acceso restringido</h2>No tienes permiso para realizar esta acción.
+<a class="" href="personal.html">Volver al inicio</a></div>
+<div class="card stack">
+<h2>404 · Página no encontrada</h2>
+<a class="" href="personal.html">Volver al inicio</a></div>
+<div class="toast">Cita creada</div>
+</main></div>
+</body>
+</html>

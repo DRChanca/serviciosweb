@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nóminas · Clínica Tilo</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../src/styles/base.css">
+<body>
+<div class="shell">
+<aside class="sidebar">
+<div class="row between">
+<a class="brand" href="index.html"><svg aria-hidden="true" class="mark" viewBox="0 0 32 32" fill="currentColor"><path transform="rotate(0 16 16)" d="M11 1H21V6Q21 14 11 14Z"/><path transform="rotate(90 16 16)" d="M11 1H21V6Q21 14 11 14Z"/><path transform="rotate(180 16 16)" d="M11 1H21V6Q21 14 11 14Z"/><path transform="rotate(270 16 16)" d="M11 1H21V6Q21 14 11 14Z"/></svg>Clínica Tilo</a>
+<button type="button" class="mobile-menu" aria-expanded="false" aria-controls="menu" onclick="this.closest('aside').classList.toggle('is-open');this.setAttribute('aria-expanded',this.closest('aside').classList.contains('is-open'))">Menú</button></div>
+<nav id="menu" class="nav">
+<a class="nav-item" href="personal.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M3 10L12 3 21 10V21H15V14H9V21H3Z"/></svg>Inicio</a>
+<a class="nav-item" href="agenda.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M3 5H21V21H3ZM7 3V7M17 3V7M3 10H21M8 15H12"/></svg>Agenda</a>
+<a class="nav-item" href="pacientes.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M3 4H21V20H3ZM7 9H11M7 14H17"/></svg>Pacientes</a>
+<a class="nav-item" href="profesionales.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M9 3H15V9H21V15H15V21H9V15H3V9H9Z"/></svg>Profesionales</a>
+<a class="nav-item" href="tratamientos.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M4 13L13 4A5 5 0 0 1 20 11L11 20A5 5 0 0 1 4 13ZM9 8L16 15"/></svg>Tratamientos</a>
+<a class="nav-item" aria-current="page" href="nominas.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 3H19V21L15 19L12 21L9 19L5 21ZM9 9H15M9 13H14"/></svg>Nóminas</a>
+<a class="nav-item" href="coches.html"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M3 17V11L6 5H18L21 11V17ZM3 11H21M6 17V20M18 17V20M7 14H8M16 14H17"/></svg>Mis coches</a>
+</nav>
+<div class="account stack tight">Luis García<small>Médico</small>
+<a class="" href="login.html">Cerrar sesión</a></div>
+</aside>
+<main class="main stack">
+<div class="page-header">
+<div class="stack tight">
+<div class="eyebrow">Área profesional</div>
+<h1>Nóminas</h1></div>
+<button type="button" class="btn-primary" onclick="">＋ Nueva nómina</button></div>
+<div class="card stack">
+<div class="toolbar">
+<label class="field">Profesional<select class="input"><option>Todos</option><option>Luis García</option><option>Marta Díaz</option></select></label>
+<button type="button" class="" onclick="">Aplicar</button></div>
+<table class="table">
+<thead>
+<tr><th scope="col">Nómina</th><th scope="col">Profesional</th><th scope="col">Importe mensual</th><th scope="col">Acciones</th></tr></thead>
+<tbody>
+<tr><td data-label="Nómina">#2</td><td data-label="Profesional">Luis García</td><td data-label="Importe mensual">2.450,00 €</td><td data-label="">
+<div class="actions">
+<button type="button" class="btn-ghost" onclick="">Editar</button>
+<button type="button" class="btn-ghost danger" onclick="">Eliminar</button></div></td></tr>
+<tr><td data-label="Nómina">#3</td><td data-label="Profesional">Marta Díaz</td><td data-label="Importe mensual">1.850,50 €</td><td data-label="">
+<div class="actions">
+<button type="button" class="btn-ghost" onclick="">Editar</button>
+<button type="button" class="btn-ghost danger" onclick="">Eliminar</button></div></td></tr></tbody></table></div>
+</main></div>
+</body>
+</html>

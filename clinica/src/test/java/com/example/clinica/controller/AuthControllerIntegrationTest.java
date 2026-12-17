@@ -45,7 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class AuthControllerIntegrationTest {
 
-    private static final String BASE = "/api/v1/clinica/auth";
+    private static final String BASE = "/clinica/auth";
     private static final String PASSWORD = "Password123!";
 
     @Autowired private MockMvc mockMvc;
