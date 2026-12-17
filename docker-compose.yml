@@ -1,10 +1,15 @@
-# Levanta todo el sistema:  docker compose up -d --build
-# Antes: cp .env.example .env  y rellenar los secretos.
+# En local:      cp .env.example .env   y luego   docker compose up -d --build
+# En el worker:  las imagenes ya vienen construidas del registro de GitHub (IMAGE_PREFIX)
+#                y solo se hace  docker compose pull && docker compose up -d --no-build
 name: serviciosweb
 
 x-spring: &spring
   restart: unless-stopped
   mem_limit: 512m
+
+# JAVA_OPTS vacio = la JVM se ajusta sola. El despliegue lo rellena en maquinas con poca memoria.
+x-java: &java
+  JAVA_TOOL_OPTIONS: ${JAVA_OPTS:-}
 
 services:
   postgres:
@@ -24,10 +29,12 @@ services:
 
   logs:
     <<: *spring
+    image: ${IMAGE_PREFIX:-serviciosweb}-logs:latest
     build:
       context: ./logs
       dockerfile: ../docker/spring.Dockerfile
     environment:
+      <<: *java
       SERVER_PORT: 8084
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/logs_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
@@ -39,10 +46,12 @@ services:
 
   parking:
     <<: *spring
+    image: ${IMAGE_PREFIX:-serviciosweb}-parking:latest
     build:
       context: ./Garaje
       dockerfile: ../docker/spring.Dockerfile
     environment:
+      <<: *java
       SERVER_PORT: 8082
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/garaje_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
@@ -59,10 +68,12 @@ services:
 
   clinica:
     <<: *spring
+    image: ${IMAGE_PREFIX:-serviciosweb}-clinica:latest
     build:
       context: ./clinica
       dockerfile: ../docker/spring.Dockerfile
     environment:
+      <<: *java
       SERVER_PORT: 8081
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/clinica_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
@@ -80,10 +91,12 @@ services:
 
   api-gateway:
     <<: *spring
+    image: ${IMAGE_PREFIX:-serviciosweb}-api-gateway:latest
     build:
       context: ./api-gateway
       dockerfile: ../docker/spring.Dockerfile
     environment:
+      <<: *java
       SERVER_PORT: 8080
       CLINICA_SERVICE_URL: http://clinica:8081
       PARKING_SERVICE_URL: http://parking:8082
@@ -95,10 +108,12 @@ services:
 
   mcp:
     <<: *spring
+    image: ${IMAGE_PREFIX:-serviciosweb}-mcp:latest
     build:
       context: ./mcp
       dockerfile: ../docker/spring.Dockerfile
     environment:
+      <<: *java
       SERVER_PORT: 8083
       GATEWAY_URL: http://api-gateway:8080
     ports:
@@ -108,6 +123,7 @@ services:
 
   # Unica entrada web: sirve la SPA y reenvia /api a la gateway.
   frontend:
+    image: ${IMAGE_PREFIX:-serviciosweb}-frontend:latest
     build: ./frontend
     restart: unless-stopped
     ports:

@@ -11,9 +11,9 @@ COPY src src
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon bootJar -x test \
     && cp build/libs/*.jar /app/app.jar
 
-FROM eclipse-temurin:27-jre
+FROM eclipse-temurin:27-jre-alpine
 WORKDIR /app
-RUN useradd --system --no-create-home spring
+RUN adduser -S -H spring
 COPY --from=build /app/app.jar app.jar
 USER spring
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
