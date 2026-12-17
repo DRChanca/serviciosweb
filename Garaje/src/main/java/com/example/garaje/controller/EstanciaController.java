@@ -25,7 +25,7 @@ import java.util.List;
  * que {@code /{id}}, por lo que Spring MVC las prioriza sin ambigüedad.
  */
 @RestController
-@RequestMapping("/estancia")
+@RequestMapping("/parking/estancia")
 public class EstanciaController {
 
     private final EstanciaService estanciaService;

@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class MatriculaRegistradaControllerIntegrationTest {
 
-    private static final String BASE = "/matricula";
+    private static final String BASE = "/parking/matricula";
 
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
@@ -163,7 +163,7 @@ class MatriculaRegistradaControllerIntegrationTest {
                 .andExpect(status().isOk());
     }
 
-    // ---------- POST /matricula ----------
+    // ---------- POST /parking/matricula ----------
 
     @Test
     void createDevuelve201YNormalizaMatricula() throws Exception {
@@ -226,7 +226,7 @@ class MatriculaRegistradaControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value(400));
     }
 
-    // ---------- GET /matricula, GET /matricula/{id}, GET /matricula/profesional/{id}[/count] ----------
+    // ---------- GET /parking/matricula, GET /parking/matricula/{id}, GET /parking/matricula/profesional/{id}[/count] ----------
 
     @Test
     void findAllYFindByIdFuncionanYDevuelven404O400() throws Exception {
@@ -277,7 +277,7 @@ class MatriculaRegistradaControllerIntegrationTest {
                 .andExpect(jsonPath("$.count").value(0));
     }
 
-    // ---------- PUT /matricula/{id} ----------
+    // ---------- PUT /parking/matricula/{id} ----------
 
     @Test
     void updateActualizaYControlaConflictosY404() throws Exception {
@@ -328,7 +328,7 @@ class MatriculaRegistradaControllerIntegrationTest {
                 .andExpect(jsonPath("$.fieldErrors.profesionalId").exists());
     }
 
-    // ---------- DELETE /matricula/{id} ----------
+    // ---------- DELETE /parking/matricula/{id} ----------
 
     @Test
     void deleteEliminaYDevuelve204O404() throws Exception {

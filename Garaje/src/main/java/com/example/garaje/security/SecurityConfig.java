@@ -1,5 +1,6 @@
 package com.example.garaje.security;
 
+import com.example.garaje.client.LogClient;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,6 +22,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    JwtValidatorService jwtValidatorService,
                                                    ApiKeyProperties apiKeyProperties,
+                                                   LogClient logClient,
                                                    RestAuthenticationEntryPoint authenticationEntryPoint,
                                                    RestAccessDeniedHandler accessDeniedHandler) throws Exception {
         http
@@ -33,7 +35,7 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers("/matricula", "/matricula/**", "/estancia", "/estancia/**")
+                        .requestMatchers("/parking/matricula", "/parking/matricula/**", "/parking/estancia", "/parking/estancia/**")
                         .hasAnyRole("MEDICO", "ENFERMERO", "INTERNAL_SERVICE")
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex
@@ -42,7 +44,8 @@ public class SecurityConfig {
                 .addFilterBefore(new JwtAuthenticationFilter(jwtValidatorService),
                         UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new ApiKeyAuthenticationFilter(apiKeyProperties.getValue()),
-                        UsernamePasswordAuthenticationFilter.class);
+                        UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(new RequestLogFilter(logClient), ApiKeyAuthenticationFilter.class);
         return http.build();
     }
 }

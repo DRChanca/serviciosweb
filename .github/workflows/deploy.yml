@@ -1,0 +1,122 @@
+name: Desplegar
+
+# Solo en push a main o a mano. Nunca en pull_request: el repo es publico y el runner es propio,
+# asi que un PR de un fork no debe poder ejecutar codigo en la maquina.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      solo_comprobar:
+        description: Solo comprobar el worker, sin desplegar
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Fuera del workspace para que el checkout no lo borre. Se crea solo la primera vez.
+  ENV_FILE: ${{ github.workspace }}/../../serviciosweb.env
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar el worker
+        run: |
+          fallo=0
+          ok()  { echo "OK    $1"; }
+          mal() { echo "FALTA $1"; fallo=1; }
+
+          echo "Maquina: $(uname -srm) · usuario $(whoami)"
+          command -v docker >/dev/null && ok "docker: $(docker --version)" || mal "docker no esta instalado"
+          docker compose version >/dev/null 2>&1 && ok "compose: $(docker compose version --short)" || mal "falta el plugin 'docker compose' (v2)"
+          docker info >/dev/null 2>&1 && ok "el usuario puede usar el demonio de Docker" \
+            || mal "el demonio de Docker no responde o '$(whoami)' no esta en el grupo docker"
+          command -v curl >/dev/null && ok "curl" || mal "curl"
+          command -v openssl >/dev/null && ok "openssl" || mal "openssl"
+
+          libre_gb=$(df -BG --output=avail "$GITHUB_WORKSPACE" | tail -1 | tr -dc '0-9')
+          [ "$libre_gb" -ge 8 ] && ok "disco libre: ${libre_gb} GB" || mal "disco libre: ${libre_gb} GB (hacen falta unos 8)"
+          mem_mb=$(free -m | awk '/^Mem:/{print $2}')
+          [ "$mem_mb" -ge 3500 ] && ok "memoria: ${mem_mb} MB" || mal "memoria: ${mem_mb} MB (hacen falta unos 4 GB)"
+
+          # PostgreSQL va en un contenedor y no publica puerto: no hace falta tenerlo instalado
+          # y no choca con uno que ya exista en la maquina.
+          command -v psql >/dev/null && echo "INFO  hay un PostgreSQL instalado en la maquina; no se usa" \
+            || echo "INFO  no hay PostgreSQL instalado; no hace falta"
+
+          if [ -f "$ENV_FILE" ]; then . "$ENV_FILE"; fi
+          for puerto in "${WEB_PORT:-80}" "${MCP_PORT:-8083}"; do
+            if docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -q "^serviciosweb-.*:${puerto}->"; then
+              ok "puerto ${puerto}: lo usa el despliegue anterior"
+            elif ss -ltn 2>/dev/null | grep -q ":${puerto} "; then
+              mal "puerto ${puerto} ocupado por otro programa (cambia WEB_PORT/MCP_PORT en $ENV_FILE)"
+            else
+              ok "puerto ${puerto} libre"
+            fi
+          done
+          exit $fallo
+
+      - name: Preparar secretos
+        if: ${{ !inputs.solo_comprobar }}
+        run: |
+          if [ ! -f "$ENV_FILE" ]; then
+            umask 077
+            {
+              echo "POSTGRES_USER=postgres"
+              echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+              echo "JWT_SECRET=$(openssl rand -hex 32)"
+              echo "PARKING_API_KEY=$(openssl rand -hex 16)"
+              echo "LOGS_API_KEY=$(openssl rand -hex 16)"
+              echo "WEB_PORT=80"
+              echo "MCP_PORT=8083"
+            } > "$ENV_FILE"
+            echo "Creado $(realpath "$ENV_FILE") con secretos aleatorios."
+          else
+            echo "Se reutiliza $(realpath "$ENV_FILE")."
+          fi
+
+      - name: Construir y levantar
+        if: ${{ !inputs.solo_comprobar }}
+        run: docker compose --env-file "$ENV_FILE" up -d --build --remove-orphans
+
+      - name: Comprobar que responde
+        if: ${{ !inputs.solo_comprobar }}
+        run: |
+          . "$ENV_FILE"
+          web="http://localhost:${WEB_PORT:-80}"
+          for i in $(seq 1 40); do
+            # 400 = la peticion llego a la clinica pasando por Nginx y la gateway.
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' -m 5 -X POST "$web/api/v1/clinica/auth/login" \
+              -H 'Content-Type: application/json' -d '{}' || true)
+            [ "$codigo" = "400" ] && break
+            sleep 5
+          done
+          echo "login vacio por la web -> HTTP $codigo (se espera 400)"
+          [ "$codigo" = "400" ]
+          curl -fsS -o /dev/null -m 5 "$web/" && echo "la web responde en $web"
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' -m 5 "$web/api/v1/parking/estancia/dentro" -H "X-API-Key: $PARKING_API_KEY")
+          echo "barrera por la gateway -> HTTP $codigo (se espera 200)"
+          [ "$codigo" = "200" ]
+
+      - name: Estado
+        if: ${{ always() && !inputs.solo_comprobar }}
+        run: docker compose --env-file "$ENV_FILE" ps || true
+
+      # Los logs de Actions son publicos en un repo publico: solo se vuelcan si algo falla.
+      - name: Logs si falla
+        if: ${{ failure() && !inputs.solo_comprobar }}
+        run: docker compose --env-file "$ENV_FILE" logs --tail 60 --no-color || true
+
+      - name: Limpiar imagenes antiguas
+        if: ${{ success() && !inputs.solo_comprobar }}
+        run: docker image prune -f

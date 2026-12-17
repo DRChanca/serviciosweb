@@ -48,7 +48,7 @@ class ParkingClientTest {
 
     private static String apiError(int status, String error, String message) {
         return """
-                {"timestamp":"2026-12-13T10:00:00Z","status":%d,"error":"%s","message":"%s","path":"/matricula"}
+                {"timestamp":"2026-12-13T10:00:00Z","status":%d,"error":"%s","message":"%s","path":"/parking/matricula"}
                 """.formatted(status, error, message);
     }
 
@@ -56,7 +56,7 @@ class ParkingClientTest {
 
     @Test
     void registrarMatriculaHacePostConBodyYCabecera() {
-        server.expect(requestTo(BASE + "/matricula"))
+        server.expect(requestTo(BASE + "/parking/matricula"))
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(header("X-API-Key", "secret-key"))
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -72,7 +72,7 @@ class ParkingClientTest {
 
     @Test
     void obtenerMatriculasPorProfesionalDeserializaLista() {
-        server.expect(requestTo(BASE + "/matricula/profesional/7"))
+        server.expect(requestTo(BASE + "/parking/matricula/profesional/7"))
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header("X-API-Key", "secret-key"))
                 .andRespond(withSuccess("""
@@ -88,7 +88,7 @@ class ParkingClientTest {
 
     @Test
     void obtenerMatriculasPorProfesionalListaVacia() {
-        server.expect(requestTo(BASE + "/matricula/profesional/7"))
+        server.expect(requestTo(BASE + "/parking/matricula/profesional/7"))
                 .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
 
         assertThat(client.obtenerMatriculasPorProfesional(7L)).isEmpty();
@@ -97,7 +97,7 @@ class ParkingClientTest {
 
     @Test
     void obtenerMatriculasPorProfesionalSinCuerpoDevuelveListaVacia() {
-        server.expect(requestTo(BASE + "/matricula/profesional/7"))
+        server.expect(requestTo(BASE + "/parking/matricula/profesional/7"))
                 .andRespond(withSuccess());
 
         assertThat(client.obtenerMatriculasPorProfesional(7L)).isNotNull().isEmpty();
@@ -106,7 +106,7 @@ class ParkingClientTest {
 
     @Test
     void contarMatriculasPorProfesionalDevuelveCount() {
-        server.expect(requestTo(BASE + "/matricula/profesional/7/count"))
+        server.expect(requestTo(BASE + "/parking/matricula/profesional/7/count"))
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header("X-API-Key", "secret-key"))
                 .andRespond(withSuccess("{\"profesionalId\":7,\"count\":2}", MediaType.APPLICATION_JSON));
@@ -117,7 +117,7 @@ class ParkingClientTest {
 
     @Test
     void contarMatriculasSinCuerpoLanzaParkingServiceException() {
-        server.expect(requestTo(BASE + "/matricula/profesional/7/count"))
+        server.expect(requestTo(BASE + "/parking/matricula/profesional/7/count"))
                 .andRespond(withSuccess());
 
         assertThatThrownBy(() -> client.contarMatriculasPorProfesional(7L))
@@ -127,7 +127,7 @@ class ParkingClientTest {
 
     @Test
     void eliminarMatriculaHaceDelete() {
-        server.expect(requestTo(BASE + "/matricula/11"))
+        server.expect(requestTo(BASE + "/parking/matricula/11"))
                 .andExpect(method(HttpMethod.DELETE))
                 .andExpect(header("X-API-Key", "secret-key"))
                 .andRespond(withNoContent());
@@ -138,7 +138,7 @@ class ParkingClientTest {
 
     @Test
     void obtenerHistorialPorProfesionalDeserializaFechas() {
-        server.expect(requestTo(BASE + "/estancia/historial/7"))
+        server.expect(requestTo(BASE + "/parking/estancia/historial/7"))
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header("X-API-Key", "secret-key"))
                 .andRespond(withSuccess("""
@@ -158,7 +158,7 @@ class ParkingClientTest {
 
     @Test
     void obtenerHistorialListaVacia() {
-        server.expect(requestTo(BASE + "/estancia/historial/7"))
+        server.expect(requestTo(BASE + "/parking/estancia/historial/7"))
                 .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
 
         assertThat(client.obtenerHistorialPorProfesional(7L)).isEmpty();
@@ -167,7 +167,7 @@ class ParkingClientTest {
 
     @Test
     void obtenerCochesDentroPorProfesionalSinHoraSalida() {
-        server.expect(requestTo(BASE + "/estancia/dentro/7"))
+        server.expect(requestTo(BASE + "/parking/estancia/dentro/7"))
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header("X-API-Key", "secret-key"))
                 .andRespond(withSuccess("""
@@ -181,7 +181,7 @@ class ParkingClientTest {
 
     @Test
     void obtenerCochesDentroListaVacia() {
-        server.expect(requestTo(BASE + "/estancia/dentro/7"))
+        server.expect(requestTo(BASE + "/parking/estancia/dentro/7"))
                 .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
 
         assertThat(client.obtenerCochesDentroPorProfesional(7L)).isEmpty();
@@ -192,7 +192,7 @@ class ParkingClientTest {
 
     @Test
     void error400ConApiErrorLanzaIllegalArgumentConMensajeRemoto() {
-        server.expect(requestTo(BASE + "/matricula"))
+        server.expect(requestTo(BASE + "/parking/matricula"))
                 .andRespond(withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON)
                         .body(apiError(400, "Bad Request", "La matrícula no es válida")));
 
@@ -203,7 +203,7 @@ class ParkingClientTest {
 
     @Test
     void error400SinJsonLanzaIllegalArgumentConMensajeGenerico() {
-        server.expect(requestTo(BASE + "/matricula"))
+        server.expect(requestTo(BASE + "/parking/matricula"))
                 .andRespond(withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.TEXT_PLAIN).body("oops <html>"));
 
         assertThatThrownBy(() -> client.registrarMatricula(7L, "x"))
@@ -213,7 +213,7 @@ class ParkingClientTest {
 
     @Test
     void error404ConApiErrorLanzaResourceNotFound() {
-        server.expect(requestTo(BASE + "/matricula/99"))
+        server.expect(requestTo(BASE + "/parking/matricula/99"))
                 .andRespond(withStatus(HttpStatus.NOT_FOUND).contentType(MediaType.APPLICATION_JSON)
                         .body(apiError(404, "Not Found", "No existe la matrícula con id 99")));
 
@@ -224,7 +224,7 @@ class ParkingClientTest {
 
     @Test
     void error404SinJsonLanzaResourceNotFound() {
-        server.expect(requestTo(BASE + "/matricula/99"))
+        server.expect(requestTo(BASE + "/parking/matricula/99"))
                 .andRespond(withStatus(HttpStatus.NOT_FOUND));
 
         assertThatThrownBy(() -> client.eliminarMatricula(99L))
@@ -234,7 +234,7 @@ class ParkingClientTest {
 
     @Test
     void error409ConApiErrorLanzaDuplicateResource() {
-        server.expect(requestTo(BASE + "/matricula"))
+        server.expect(requestTo(BASE + "/parking/matricula"))
                 .andRespond(withStatus(HttpStatus.CONFLICT).contentType(MediaType.APPLICATION_JSON)
                         .body(apiError(409, "Conflict", "Ya existe la matrícula 1234ABC")));
 
@@ -245,7 +245,7 @@ class ParkingClientTest {
 
     @Test
     void error409SinJsonLanzaDuplicateResource() {
-        server.expect(requestTo(BASE + "/matricula"))
+        server.expect(requestTo(BASE + "/parking/matricula"))
                 .andRespond(withStatus(HttpStatus.CONFLICT).contentType(MediaType.TEXT_PLAIN).body("conflict"));
 
         assertThatThrownBy(() -> client.registrarMatricula(7L, "1234ABC"))
@@ -255,7 +255,7 @@ class ParkingClientTest {
 
     @Test
     void error401LanzaParkingServiceException() {
-        server.expect(requestTo(BASE + "/matricula/profesional/7"))
+        server.expect(requestTo(BASE + "/parking/matricula/profesional/7"))
                 .andRespond(withStatus(HttpStatus.UNAUTHORIZED).contentType(MediaType.APPLICATION_JSON)
                         .body(apiError(401, "Unauthorized", "API key inválida")));
 
@@ -267,7 +267,7 @@ class ParkingClientTest {
 
     @Test
     void error403LanzaParkingServiceException() {
-        server.expect(requestTo(BASE + "/estancia/historial/7"))
+        server.expect(requestTo(BASE + "/parking/estancia/historial/7"))
                 .andRespond(withStatus(HttpStatus.FORBIDDEN));
 
         assertThatThrownBy(() -> client.obtenerHistorialPorProfesional(7L))
@@ -278,7 +278,7 @@ class ParkingClientTest {
 
     @Test
     void error500LanzaParkingServiceException() {
-        server.expect(requestTo(BASE + "/estancia/dentro/7"))
+        server.expect(requestTo(BASE + "/parking/estancia/dentro/7"))
                 .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR).contentType(MediaType.APPLICATION_JSON)
                         .body(apiError(500, "Internal Server Error", "boom")));
 
@@ -290,7 +290,7 @@ class ParkingClientTest {
 
     @Test
     void falloDeRedLanzaParkingServiceExceptionConCausaResourceAccess() {
-        server.expect(requestTo(BASE + "/matricula/profesional/7/count"))
+        server.expect(requestTo(BASE + "/parking/matricula/profesional/7/count"))
                 .andRespond(withException(new SocketTimeoutException("Read timed out")));
 
         assertThatThrownBy(() -> client.contarMatriculasPorProfesional(7L))
@@ -300,7 +300,7 @@ class ParkingClientTest {
 
     @Test
     void falloDeConexionEnDeleteLanzaParkingServiceException() {
-        server.expect(requestTo(BASE + "/matricula/11"))
+        server.expect(requestTo(BASE + "/parking/matricula/11"))
                 .andRespond(withException(new IOException("Connection refused")));
 
         assertThatThrownBy(() -> client.eliminarMatricula(11L))

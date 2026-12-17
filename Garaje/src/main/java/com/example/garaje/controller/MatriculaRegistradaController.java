@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/matricula")
+@RequestMapping("/parking/matricula")
 public class MatriculaRegistradaController {
 
     private final MatriculaRegistradaService matriculaRegistradaService;

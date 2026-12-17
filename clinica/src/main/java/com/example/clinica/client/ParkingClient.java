@@ -49,7 +49,7 @@ public class ParkingClient {
 
     public MatriculaParkingResponse registrarMatricula(Long profesionalId, String matricula) {
         return call(() -> restClient.post()
-                .uri("/matricula")
+                .uri("/parking/matricula")
                 .body(new CreateMatriculaRequest(matricula, profesionalId))
                 .retrieve()
                 .body(MatriculaParkingResponse.class));
@@ -57,14 +57,14 @@ public class ParkingClient {
 
     public List<MatriculaParkingResponse> obtenerMatriculasPorProfesional(Long profesionalId) {
         return orEmpty(call(() -> restClient.get()
-                .uri("/matricula/profesional/{profesionalId}", profesionalId)
+                .uri("/parking/matricula/profesional/{profesionalId}", profesionalId)
                 .retrieve()
                 .body(MATRICULAS)));
     }
 
     public long contarMatriculasPorProfesional(Long profesionalId) {
         ProfesionalCountResponse response = call(() -> restClient.get()
-                .uri("/matricula/profesional/{profesionalId}/count", profesionalId)
+                .uri("/parking/matricula/profesional/{profesionalId}/count", profesionalId)
                 .retrieve()
                 .body(ProfesionalCountResponse.class));
         if (response == null) {
@@ -76,23 +76,23 @@ public class ParkingClient {
 
     public void eliminarMatricula(Long matriculaId) {
         call(() -> restClient.delete()
-                .uri("/matricula/{matriculaId}", matriculaId)
+                .uri("/parking/matricula/{matriculaId}", matriculaId)
                 .retrieve()
                 .toBodilessEntity());
     }
 
-    // ---------- /estancia ----------
+    // ---------- /parking/estancia ----------
 
     public List<EstanciaParkingResponse> obtenerHistorialPorProfesional(Long profesionalId) {
         return orEmpty(call(() -> restClient.get()
-                .uri("/estancia/historial/{profesionalId}", profesionalId)
+                .uri("/parking/estancia/historial/{profesionalId}", profesionalId)
                 .retrieve()
                 .body(ESTANCIAS)));
     }
 
     public List<EstanciaParkingResponse> obtenerCochesDentroPorProfesional(Long profesionalId) {
         return orEmpty(call(() -> restClient.get()
-                .uri("/estancia/dentro/{profesionalId}", profesionalId)
+                .uri("/parking/estancia/dentro/{profesionalId}", profesionalId)
                 .retrieve()
                 .body(ESTANCIAS)));
     }
