@@ -126,6 +126,9 @@ services:
       PARKING_SERVICE_URL: http://parking:8082
       LOGS_SERVICE_URL: http://logs:8084
       LOGS_API_KEY: ${LOGS_API_KEY}
+    # Entrada de las maquinas (la barrera del parking). El navegador entra por el frontend.
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
     depends_on:
       - clinica
       - parking
