@@ -11,21 +11,45 @@ x-spring: &spring
 x-java: &java
   JAVA_TOOL_OPTIONS: ${JAVA_OPTS:-}
 
+# Cada servicio tiene su propio PostgreSQL (contenedor y volumen). Comparten usuario y contraseña.
+x-postgres: &postgres
+  image: postgres:17-alpine
+  restart: unless-stopped
+  mem_limit: 256m
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+
+x-postgres-env: &postgres-env
+  POSTGRES_USER: ${POSTGRES_USER:-postgres}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}
+
 services:
-  postgres:
-    image: postgres:17-alpine
-    restart: unless-stopped
+  clinica-db:
+    <<: *postgres
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}
+      <<: *postgres-env
+      POSTGRES_DB: clinica_db
     volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d logs_db"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
+      - clinica-pgdata:/var/lib/postgresql/data
+
+  parking-db:
+    <<: *postgres
+    environment:
+      <<: *postgres-env
+      POSTGRES_DB: garaje_db
+    volumes:
+      - parking-pgdata:/var/lib/postgresql/data
+
+  logs-db:
+    <<: *postgres
+    environment:
+      <<: *postgres-env
+      POSTGRES_DB: logs_db
+    volumes:
+      - logs-pgdata:/var/lib/postgresql/data
 
   logs:
     <<: *spring
@@ -36,12 +60,12 @@ services:
     environment:
       <<: *java
       SERVER_PORT: 8084
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/logs_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://logs-db:5432/logs_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       LOGS_API_KEY: ${LOGS_API_KEY:?falta LOGS_API_KEY en .env}
     depends_on:
-      postgres:
+      logs-db:
         condition: service_healthy
 
   parking:
@@ -53,7 +77,7 @@ services:
     environment:
       <<: *java
       SERVER_PORT: 8082
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/garaje_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://parking-db:5432/garaje_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       SPRING_JPA_SHOW_SQL: "false"
@@ -63,7 +87,7 @@ services:
       LOGS_SERVICE_URL: http://logs:8084
       LOGS_API_KEY: ${LOGS_API_KEY}
     depends_on:
-      postgres:
+      parking-db:
         condition: service_healthy
 
   clinica:
@@ -75,7 +99,7 @@ services:
     environment:
       <<: *java
       SERVER_PORT: 8081
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/clinica_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://clinica-db:5432/clinica_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       SPRING_JPA_SHOW_SQL: "false"
@@ -86,7 +110,7 @@ services:
       LOGS_SERVICE_URL: http://logs:8084
       LOGS_API_KEY: ${LOGS_API_KEY}
     depends_on:
-      postgres:
+      clinica-db:
         condition: service_healthy
 
   api-gateway:
@@ -131,4 +155,6 @@ services:
       - api-gateway
 
 volumes:
-  pgdata:
+  clinica-pgdata:
+  parking-pgdata:
+  logs-pgdata:
