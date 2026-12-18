@@ -1,4 +1,4 @@
-# Clínica Tilo · Manual de implementación
+# Clínica · Manual de implementación
 
 Abrir [la guía visual](prototipo/index.html) directamente. Los datos son ficticios. Las páginas HTML ilustran estados independientes, sin API ni persistencia. El menú móvil, el selector de rol y el diálogo de cita sirven para probar la interacción. Los botones de gestión son muestras visuales. El contrato de [requisitos](requisitos.md) determina los cuerpos y permisos.
 

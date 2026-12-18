@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export const APP_NAME = 'Clínica Tilo';
+export const APP_NAME = 'Clínica';
 
 export function useDocumentTitle(title: string | undefined) {
   useEffect(() => {

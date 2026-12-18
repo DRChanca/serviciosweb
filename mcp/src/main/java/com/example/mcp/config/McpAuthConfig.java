@@ -16,7 +16,7 @@ public class McpAuthConfig {
     public static final String AUTHORIZATION = "authorization";
     public static final String SESSION_ID = "sessionId";
 
-    // Spring AI inyecta este contexto en las herramientas, fuera de su esquema de argumentos.
+
     @Bean
     McpServerCustomizer<WebMvcStreamableServerTransportProvider.Builder> authorizationExtractor() {
         return builder -> builder.contextExtractor(request -> {

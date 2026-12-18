@@ -1,6 +1,6 @@
 # Guía para implementar pantallas
 
-Base común del cliente web de Clínica Tilo. Léela antes de tocar tu carpeta. La fuente de verdad sigue siendo [requisitos.md](requisitos.md) (contrato de API) y [diseno.md](diseno.md) (pantallas, textos y patrones).
+Base común del cliente web de Clínica. Léela antes de tocar tu carpeta. La fuente de verdad sigue siendo [requisitos.md](requisitos.md) (contrato de API) y [diseno.md](diseno.md) (pantallas, textos y patrones).
 
 ## Arrancar
 
@@ -12,7 +12,7 @@ npm run test        # Vitest + Testing Library (jsdom)
 npm run build       # typecheck + build de producción en dist/
 ```
 
-Sin backend la app arranca: las cargas muestran «No se ha podido conectar con el servidor». Para ver el shell sin servidor, guarda en sessionStorage `tilo.session` = `{"accessToken":"x","expiresAt":<ms futuro>,"user":{"id":7,"username":"demo","rol":"MEDICO"}}` y recarga.
+Sin backend la app arranca: las cargas muestran «No se ha podido conectar con el servidor». Para ver el shell sin servidor, guarda en sessionStorage `clinica.session` = `{"accessToken":"x","expiresAt":<ms futuro>,"user":{"id":7,"username":"demo","rol":"MEDICO"}}` y recarga.
 
 ## Regla de propiedad
 

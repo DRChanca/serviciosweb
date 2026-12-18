@@ -126,7 +126,7 @@ describe('api client', () => {
     expect(sessionStore.getState().session).toBeNull();
     expect(sessionStore.getState().notice).toBe('expired');
     expect(sessionStore.getState().returnTo).toBe('/pacientes/5?x=1');
-    expect(window.sessionStorage.getItem('tilo.session')).toBeNull();
+    expect(window.sessionStorage.getItem('clinica.session')).toBeNull();
     expect(pendingSignal.aborted).toBe(true);
     expect(listener).toHaveBeenCalledTimes(1);
   });
