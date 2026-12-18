@@ -121,7 +121,6 @@ services:
     depends_on:
       - api-gateway
 
-  # Unica entrada web: sirve la SPA y reenvia /api a la gateway.
   frontend:
     image: ${IMAGE_PREFIX:-serviciosweb}-frontend:latest
     build: ./frontend
