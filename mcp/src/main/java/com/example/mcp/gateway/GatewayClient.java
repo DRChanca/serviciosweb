@@ -25,16 +25,9 @@ public class GatewayClient {
     private static final JsonMapper ERROR_MAPPER = JsonMapper.builder().build();
 
     private final RestClient rest;
-    private final SessionTokens sessionTokens;
 
-    public GatewayClient(RestClient gatewayRestClient, SessionTokens sessionTokens) {
+    public GatewayClient(RestClient gatewayRestClient) {
         this.rest = gatewayRestClient;
-        this.sessionTokens = sessionTokens;
-    }
-
-    // Para el login: es la unica llamada que no lleva cabecera Authorization.
-    public <T> T postSinAutenticar(Object body, ParameterizedTypeReference<T> type, String uri) {
-        return send(null, HttpMethod.POST, b -> b.path(uri).build(), body, type);
     }
 
     public <T> T get(McpTransportContext ctx, ParameterizedTypeReference<T> type, String uri, Object... vars) {
@@ -61,16 +54,11 @@ public class GatewayClient {
 
     private <T> T call(McpTransportContext ctx, HttpMethod method, Function<UriBuilder, URI> uri,
                        Object body, ParameterizedTypeReference<T> type) {
-        return send(authorization(ctx), method, uri, body, type);
-    }
-
-    private <T> T send(String authorization, HttpMethod method, Function<UriBuilder, URI> uri,
-                       Object body, ParameterizedTypeReference<T> type) {
+        String authorization = authorization(ctx);
         try {
-            RestClient.RequestBodySpec spec = rest.method(method).uri(uri);
-            if (authorization != null) {
-                spec.header(HttpHeaders.AUTHORIZATION, authorization);
-            }
+            RestClient.RequestBodySpec spec = rest.method(method)
+                    .uri(uri)
+                    .header(HttpHeaders.AUTHORIZATION, authorization);
             if (body != null) {
                 spec.body(body);
             }
@@ -118,18 +106,12 @@ public class GatewayClient {
         return details.length() == 0 ? status : status + ": " + details;
     }
 
-    // Manda la cabecera Authorization del cliente MCP; si no la hay, el JWT de iniciar_sesion.
-    private String authorization(McpTransportContext ctx) {
-        Object header = ctx == null ? null : ctx.get(McpAuthConfig.AUTHORIZATION);
-        if (header != null) {
-            return header.toString();
-        }
-        Object sessionId = ctx == null ? null : ctx.get(McpAuthConfig.SESSION_ID);
-        String token = sessionId == null ? null : sessionTokens.find(sessionId.toString());
+    private static String authorization(McpTransportContext ctx) {
+        Object token = ctx == null ? null : ctx.get(McpAuthConfig.AUTHORIZATION);
         if (token == null) {
             throw new IllegalStateException(
-                    "No hay sesión iniciada o ha caducado: usa la herramienta iniciar_sesion.");
+                    "Falta la cabecera Authorization: configura el cliente MCP con 'Bearer <JWT>' de la clínica.");
         }
-        return token;
+        return token.toString();
     }
 }

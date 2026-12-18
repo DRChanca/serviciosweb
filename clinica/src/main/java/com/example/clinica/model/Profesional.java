@@ -49,10 +49,10 @@ public abstract class Profesional {
         this.nombre = DomainValidation.requireText(this.nombre, "nombre del profesional");
     }
 
-    /** Número máximo de coches que este tipo de profesional puede tener en el garaje. */
+
     public abstract int getMaxCoches();
 
-    /** Indica si, teniendo {@code cochesActuales}, el profesional puede meter un coche más. */
+   
     public boolean puedeMeterMasCoches(int cochesActuales) {
         if (cochesActuales < 0) {
             throw new IllegalArgumentException("El número de coches actuales no puede ser negativo");

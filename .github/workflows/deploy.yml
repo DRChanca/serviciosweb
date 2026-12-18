@@ -79,6 +79,7 @@ jobs:
       ENV_FILE: ${{ github.workspace }}/../../serviciosweb.env
       # Puertos: se cambian con variables del repositorio (Settings > Secrets and variables > Actions > Variables).
       WEB_PORT: ${{ vars.WEB_PORT || '80' }}
+      GATEWAY_PORT: ${{ vars.GATEWAY_PORT || '8080' }}
       MCP_PORT: ${{ vars.MCP_PORT || '8083' }}
     steps:
       - uses: actions/checkout@v4
@@ -118,11 +119,11 @@ jobs:
 
           info "PostgreSQL va en un contenedor: no hace falta tenerlo instalado en la maquina"
 
-          for puerto in "$WEB_PORT" "$MCP_PORT"; do
+          for puerto in "$WEB_PORT" "$GATEWAY_PORT" "$MCP_PORT"; do
             if docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -q "^serviciosweb-.*:${puerto}->"; then
               ok "puerto ${puerto}: lo usa el despliegue anterior"
             elif ss -ltn 2>/dev/null | grep -q ":${puerto} "; then
-              mal "puerto ${puerto} ocupado por otro programa. Paralo o cambia el puerto con la variable WEB_PORT / MCP_PORT del repositorio"
+              mal "puerto ${puerto} ocupado por otro programa. Paralo o cambia el puerto con la variable WEB_PORT / GATEWAY_PORT / MCP_PORT del repositorio"
             else
               ok "puerto ${puerto} libre"
             fi
@@ -168,6 +169,7 @@ jobs:
         run: |
           . "$ENV_FILE"
           web="http://localhost:${WEB_PORT}"
+          gateway="http://localhost:${GATEWAY_PORT}"
           for i in $(seq 1 72); do
             # 400 = la peticion llego a la clinica pasando por Nginx y la gateway.
             codigo=$(curl -s -o /dev/null -w '%{http_code}' -m 5 -X POST "$web/api/v1/clinica/auth/login" \
@@ -179,11 +181,11 @@ jobs:
           [ "$codigo" = "400" ]
           curl -fsS -o /dev/null -m 5 "$web/" && echo "la web responde en $web"
           for i in $(seq 1 24); do
-            codigo=$(curl -s -o /dev/null -w '%{http_code}' -m 5 "$web/api/v1/parking/estancia/dentro" -H "X-API-Key: $PARKING_API_KEY" || true)
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' -m 5 "$gateway/api/v1/parking/estancia/dentro" -H "X-API-Key: $PARKING_API_KEY" || true)
             [ "$codigo" = "200" ] && break
             sleep 5
           done
-          echo "barrera por la gateway -> HTTP $codigo (se espera 200)"
+          echo "barrera directa a la gateway ($gateway) -> HTTP $codigo (se espera 200)"
           [ "$codigo" = "200" ]
 
       - name: Estado
