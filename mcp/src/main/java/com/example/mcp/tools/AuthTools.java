@@ -9,8 +9,7 @@ import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 
-// El JWT puede llegar de dos formas: en la cabecera Authorization del cliente MCP (no pasa por el LLM)
-// o con iniciar_sesion, que lo guarda en el servidor para esta sesion MCP. El JWT nunca se devuelve al LLM.
+
 @Component
 public class AuthTools {
 
