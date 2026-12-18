@@ -28,7 +28,7 @@ export function Icon({ name, className }: { name: IconName; className?: string }
 
 const LEAF = 'M11 1H21V6Q21 14 11 14Z';
 
-/** Marca de Clínica Tilo: cuatro hojas que forman una cruz en negativo. */
+/** Marca de Clínica: cuatro hojas que forman una cruz en negativo. */
 export function BrandMark() {
   return (
     <svg aria-hidden="true" focusable="false" className="mark" viewBox="0 0 32 32" fill="currentColor">

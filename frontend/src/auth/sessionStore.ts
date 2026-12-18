@@ -20,8 +20,8 @@ export interface SessionState {
   lastClear: ClearReason | null;
 }
 
-const SESSION_KEY = 'tilo.session';
-const RETURN_KEY = 'tilo.returnTo';
+const SESSION_KEY = 'clinica.session';
+const RETURN_KEY = 'clinica.returnTo';
 const PUBLIC_PATHS = ['/login', '/registro'];
 
 type Listener = () => void;

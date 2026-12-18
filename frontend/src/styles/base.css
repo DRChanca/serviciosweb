@@ -36,10 +36,10 @@ small,.muted,.hint { font-size:var(--sm); color:var(--muted) }
 .account a,.account small { color:var(--mint) }
 .mobile-menu { display:none }
 .main { width:100%; max-width:1220px; margin-inline:auto; padding:clamp(24px,4vw,60px); gap:32px }
-.card,.dialog { background:var(--paper); border:1px solid var(--line); border-radius:var(--panel); padding:var(--s6); box-shadow:var(--shadow) }
-.feature { background:var(--mint); border-color:transparent; padding:clamp(24px,4vw,48px) }
+.card,.dialog { background:var(--paper); border:0; border-radius:var(--panel); padding:var(--s6); box-shadow:var(--shadow) }
+.feature { background:var(--mint); padding:clamp(24px,4vw,48px) }
 .auth { display:grid; place-items:center; min-height:100dvh; padding:24px 16px; background:var(--foam) }
-.auth>.card { width:min(100%,460px); min-width:0; padding:clamp(22px,4vw,40px); border-top:5px solid var(--brand) }
+.auth>.card { width:min(100%,460px); min-width:0; padding:clamp(22px,4vw,40px) }
 button,input,select,textarea { font:inherit; color:inherit; min-width:0 }
 button,.btn { cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:9px 16px; border:1px solid var(--control); background:var(--paper); border-radius:var(--radius); color:var(--pine); font:600 14px/1.4 var(--font); text-decoration:none; transition:background var(--speed) }
 button:hover,.btn:hover { background:var(--foam) }

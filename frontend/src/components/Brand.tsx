@@ -6,7 +6,7 @@ export function Brand({ to }: { to: string }) {
   return (
     <Link className="brand" to={to}>
       <BrandMark />
-      Clínica Tilo
+      Clínica
     </Link>
   );
 }
