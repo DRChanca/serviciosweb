@@ -10,7 +10,6 @@ export interface TextInputProps extends BaseInputProps {
   type?: 'text' | 'password' | 'number' | 'email' | 'tel';
 }
 
-/** input.input de texto. Dentro de FormField hereda id y atributos ARIA. */
 export function TextInput({ value, onChange, type = 'text', className, id, ...rest }: TextInputProps) {
   const control = useFieldControl(id);
   return (

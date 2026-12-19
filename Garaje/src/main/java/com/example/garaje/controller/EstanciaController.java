@@ -20,10 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * Las rutas literales ({@code /dentro}, {@code /sale}, {@code /historial/...}) son más específicas
- * que {@code /{id}}, por lo que Spring MVC las prioriza sin ambigüedad.
- */
 @RestController
 @RequestMapping("/parking/estancia")
 public class EstanciaController {
@@ -33,8 +29,6 @@ public class EstanciaController {
     public EstanciaController(EstanciaService estanciaService) {
         this.estanciaService = estanciaService;
     }
-
-    // ---------- CRUD ----------
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -64,8 +58,6 @@ public class EstanciaController {
     public void delete(@PathVariable Long id) {
         estanciaService.delete(id);
     }
-
-    // ---------- Dominio ----------
 
     @GetMapping("/dentro")
     public List<EstanciaResponse> cochesDentro() {

@@ -2,7 +2,6 @@ package com.example.garaje.model;
 
 import java.util.Locale;
 
-/** Reglas de validación y normalización compartidas por las entidades del dominio. */
 final class DomainValidation {
 
     private DomainValidation() {

@@ -75,7 +75,7 @@ class NominaControllerIntegrationTest {
 
     @BeforeEach
     void cleanDb() {
-        // Orden hijas -> padres para respetar las FKs
+        // Hijas antes que padres por las FKs.
         citaRepository.deleteAllInBatch();
         tratamientoRepository.deleteAllInBatch();
         nominaRepository.deleteAllInBatch();
@@ -101,8 +101,6 @@ class NominaControllerIntegrationTest {
         pacienteRepository.save(new Paciente("Ana López", uPac));
         pacienteToken = jwtService.generateToken(uPac);
     }
-
-    // ---------- helpers ----------
 
     private Usuario persistUser(String username, Rol rol) {
         return usuarioRepository.save(new Usuario(username, passwordEncoder.encode(PASSWORD), rol));
@@ -142,7 +140,6 @@ class NominaControllerIntegrationTest {
         return ids;
     }
 
-    /** Las seis peticiones del controlador, con cuerpo válido cuando lo requieren. */
     private List<MockHttpServletRequestBuilder> todosLosEndpoints(Long nominaId, Long profesionalId) throws Exception {
         return List.of(
                 withJson(post(BASE), body(new BigDecimal("1000.00"), profesionalId)),
@@ -152,8 +149,6 @@ class NominaControllerIntegrationTest {
                 withJson(put(BASE + "/" + nominaId), body(new BigDecimal("1100.00"), profesionalId)),
                 delete(BASE + "/" + nominaId));
     }
-
-    // ---------- 401 ----------
 
     @Test
     void sinTokenTodosLosEndpointsDevuelven401() throws Exception {
@@ -175,8 +170,6 @@ class NominaControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value(401));
     }
 
-    // ---------- PACIENTE ----------
-
     @Test
     void pacienteRecibe403EnTodosLosEndpoints() throws Exception {
         Nomina nomina = persistNomina("2000.00", enfermero);
@@ -189,8 +182,6 @@ class NominaControllerIntegrationTest {
         assertThat(nominaRepository.findById(nomina.getId()).orElseThrow().getDineroAlMes())
                 .isEqualByComparingTo("2000.00");
     }
-
-    // ---------- MEDICO ----------
 
     @Test
     void medicoCreaNominaParaMedicoYParaEnfermero() throws Exception {
@@ -317,8 +308,6 @@ class NominaControllerIntegrationTest {
         assertThat(json(perform(get(BASE), medicoToken, 200)).size()).isZero();
     }
 
-    // ---------- ENFERMERO ----------
-
     @Test
     void enfermeroRecibe403EnEscrituras() throws Exception {
         Nomina propia = persistNomina("1500.00", enfermero);
@@ -392,8 +381,6 @@ class NominaControllerIntegrationTest {
         perform(get(BASE + "/profesional/" + INEXISTENTE), enfermeroToken, 403);
     }
 
-    // ---------- 400 ----------
-
     @Test
     void crearConDineroNegativoDevuelve400() throws Exception {
         MvcResult r = perform(withJson(post(BASE), body(new BigDecimal("-0.01"), enfermero.getId())),
@@ -446,8 +433,6 @@ class NominaControllerIntegrationTest {
         perform(get(BASE + "/abc"), medicoToken, 400);
     }
 
-    // ---------- 404 ----------
-
     @Test
     void medicoRecibe404ConNominaInexistente() throws Exception {
         perform(get(BASE + "/" + INEXISTENTE), medicoToken, 404);
@@ -472,7 +457,6 @@ class NominaControllerIntegrationTest {
 
     @Test
     void medicoConsultaNominasDeProfesionalInexistenteRecibeListaVacia() throws Exception {
-        // NominaService.findByProfesionalId no valida la existencia del profesional
         JsonNode j = json(perform(get(BASE + "/profesional/" + INEXISTENTE), medicoToken, 200));
         assertThat(j.isArray()).isTrue();
         assertThat(j.size()).isZero();

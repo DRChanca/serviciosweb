@@ -22,9 +22,7 @@ const LABELS: Record<Field, string> = {
 
 export interface ProfesionalDialogProps {
   open: boolean;
-  /** Tipo del alta. En edición se toma del profesional y no se puede cambiar. */
   tipo: TipoProfesional;
-  /** Con profesional (cargado por GET /profesional/{id}): edición. */
   profesional?: ProfesionalResponse;
   onClose: () => void;
   onSaved: (profesional: ProfesionalResponse) => void;
@@ -64,7 +62,6 @@ export function ProfesionalDialog({ open, tipo, profesional, onClose, onSaved }:
       const cuenta = parseOptionalId(usuarioId);
       let saved: ProfesionalResponse;
       if (profesional) {
-        // PUT completo: usuarioId siempre se reenvía (null desvincula); un enfermero no lleva nº de registro.
         const body: UpdateProfesionalRequest = {
           nombre: nombre.trim(),
           numeroRegistro: esMedico ? numeroRegistro.trim() : null,

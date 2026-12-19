@@ -13,7 +13,6 @@ import jakarta.persistence.Table;
 
 import java.util.Locale;
 
-/** Cuenta de acceso (credenciales + rol). */
 @Entity
 @Table(name = "usuarios")
 public class Usuario {
@@ -25,7 +24,6 @@ public class Usuario {
     @Column(nullable = false, unique = true, length = 100)
     private String username;
 
-    /** Hash BCrypt. */
     @Column(nullable = false)
     private String password;
 
@@ -48,7 +46,6 @@ public class Usuario {
         this.username = normalizeUsername(DomainValidation.requireText(this.username, "username"));
     }
 
-    /** Normaliza el username (recorta espacios y convierte a minúsculas); devuelve {@code null} si es nulo. */
     public static String normalizeUsername(String username) {
         return username == null ? null : username.trim().toLowerCase(Locale.ROOT);
     }

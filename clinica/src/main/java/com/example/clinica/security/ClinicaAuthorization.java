@@ -15,11 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-/**
- * Comprobaciones de propiedad usadas desde {@code @PreAuthorize} mediante el bean {@code @authz}.
- * Los métodos {@code is*Owner} devuelven {@code false} si el recurso no existe para no filtrar
- * la existencia de recursos ajenos (la respuesta será 403).
- */
+// Los is*Owner devuelven false si el recurso no existe: se responde 403 sin revelar su existencia.
 @Component("authz")
 @Transactional(readOnly = true)
 public class ClinicaAuthorization {

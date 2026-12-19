@@ -3,11 +3,8 @@ import { cx } from './cx';
 
 export interface CardProps {
   title?: ReactNode;
-  /** Botones o enlaces a la derecha del título. */
   actions?: ReactNode;
-  /** Bloque destacado menta (próxima cita…). */
   featured?: boolean;
-  /** Marca la región como actualizándose (aria-busy). */
   busy?: boolean;
   className?: string;
   children?: ReactNode;

@@ -5,11 +5,9 @@ import type { BaseInputProps } from './TextInput';
 export interface SearchInputProps extends BaseInputProps {
   value: string;
   onChange: (value: string) => void;
-  /** Escape o la «x» nativa vacían el campo. */
   onClear?: () => void;
 }
 
-/** input type=search. Combinar con useDebouncedValue(value, 300) para buscar al escribir. */
 export function SearchInput({ value, onChange, onClear, className, id, onKeyDown, ...rest }: SearchInputProps) {
   const control = useFieldControl(id);
   return (

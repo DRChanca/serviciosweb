@@ -15,7 +15,6 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 
-/** Nómina de un profesional (N:1). */
 @Entity
 @Table(name = "nominas", indexes = @Index(name = "idx_nominas_profesional", columnList = "profesional_id"))
 public class Nomina {

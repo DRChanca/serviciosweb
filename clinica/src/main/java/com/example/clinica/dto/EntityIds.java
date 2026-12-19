@@ -4,10 +4,7 @@ import org.hibernate.proxy.HibernateProxy;
 
 import java.util.function.Function;
 
-/**
- * Extrae el identificador de relaciones JPA perezosas sin disparar su inicialización
- * (necesario porque {@code spring.jpa.open-in-view=false}).
- */
+// Lee el id de una relación perezosa sin inicializarla (open-in-view=false).
 public final class EntityIds {
 
     private EntityIds() {

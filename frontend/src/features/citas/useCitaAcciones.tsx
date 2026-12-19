@@ -6,7 +6,6 @@ import { useDirectory } from '../../hooks/useDirectory';
 import { formatDate, formatTime } from '../../lib/dates';
 import { CitaDialog } from './CitaDialog';
 
-/** Editar (GET /cita/{id} + PUT) y cancelar (DELETE) una cita, comunes a Mis citas y Agenda. */
 export function useCitaAcciones({ staff, reload }: { staff: boolean; reload: () => void }) {
   const toast = useToast();
   const dir = useDirectory();

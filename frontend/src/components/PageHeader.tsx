@@ -6,17 +6,13 @@ import { Icon } from './Icon';
 
 export interface PageHeaderProps {
   title: string;
-  /** Línea superior en mayúsculas (.eyebrow): «Área profesional», la fecha… */
   context?: ReactNode;
   actions?: ReactNode;
-  /** Enlace de vuelta en detalles: { to: '/pacientes', label: 'Pacientes' }. */
   back?: { to: string; label: string };
-  /** Título de la pestaña si difiere del h1. */
   documentTitle?: string;
   className?: string;
 }
 
-/** Cabecera de página con el único h1. Fija el título del documento y recibe el foco al navegar. */
 export function PageHeader({ title, context, actions, back, documentTitle, className }: PageHeaderProps) {
   useDocumentTitle(documentTitle ?? title);
   return (

@@ -55,7 +55,7 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
             log.info("[{}] {} {} -> {} ({} ms)", correlationId, request.getMethod(),
                     request.getRequestURI(), response.getStatus(), elapsedMs);
             if (!request.getRequestURI().startsWith("/actuator")) {
-                // La gateway no valida el JWT, así que no sabe quién es el usuario: eso lo registran los servicios.
+                // La gateway no valida el JWT: usuario y rol los registran los servicios.
                 logClient.registrar(correlationId, request.getMethod(), request.getRequestURI(),
                         response.getStatus(), elapsedMs, null, null);
             }
@@ -70,7 +70,6 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
         return UUID.randomUUID().toString();
     }
 
-    /** Peticion envuelta que fija {@code X-Correlation-Id} para que la gateway lo reenvie. */
     private static final class CorrelationIdRequest extends HttpServletRequestWrapper {
 
         private final String correlationId;

@@ -13,7 +13,6 @@ import { useSession } from '../auth/useSession';
 
 export interface DirectoryState {
   profesionales: ProfesionalResponse[] | undefined;
-  /** Personal: todos los pacientes. Paciente: solo su propia ficha (si existe). */
   pacientes: PacienteResponse[] | undefined;
   loading: boolean;
   error: unknown;
@@ -21,11 +20,9 @@ export interface DirectoryState {
   pacienteNombre: (id: number | null | undefined) => string;
   profesional: (id: number | null | undefined) => ProfesionalResponse | undefined;
   paciente: (id: number | null | undefined) => PacienteResponse | undefined;
-  /** Fuerza recarga de las listas (invalida la caché común). */
   reload: () => void;
 }
 
-/** Listas para resolver nombres por id y alimentar selectores. Se actualiza tras invalidaciones. */
 export function useDirectory(): DirectoryState {
   const { role, paciente: ownPaciente } = useSession();
   const version = useSyncExternalStore(subscribeDirectory, getDirectoryVersion);

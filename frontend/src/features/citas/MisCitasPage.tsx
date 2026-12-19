@@ -27,7 +27,6 @@ export function MisCitasPage() {
   const [params, setParams] = useSearchParams();
   const [pedir, setPedir] = useState<{ profesionalId?: number } | null>(null);
 
-  // /mis-citas?nueva=1&profesionalId=3 abre «Pedir cita»; se limpia la URL para no reabrirlo.
   useEffect(() => {
     if (params.get('nueva') !== '1') return;
     const id = Number(params.get('profesionalId'));

@@ -91,8 +91,6 @@ class ProfesionalControllerIntegrationTest {
         usuarioRepository.deleteAllInBatch();
     }
 
-    // ---------- helpers ----------
-
     private Usuario persistUser(String username, Rol rol) {
         return usuarioRepository.save(new Usuario(username, passwordEncoder.encode(PASSWORD), rol));
     }
@@ -107,7 +105,6 @@ class ProfesionalControllerIntegrationTest {
         return token(u);
     }
 
-    /** Sanitario sin perfil profesional (para los tests que no necesitan /coche). */
     private String medicoToken() {
         return token(persistUser("medico-auth", Rol.MEDICO));
     }
@@ -165,8 +162,6 @@ class ProfesionalControllerIntegrationTest {
         return body;
     }
 
-    // ---------- 401 sin token ----------
-
     @Test
     void todosLosEndpointsSinTokenDevuelven401() throws Exception {
         List<MockHttpServletRequestBuilder> requests = List.of(
@@ -183,8 +178,6 @@ class ProfesionalControllerIntegrationTest {
         }
         verifyNoInteractions(parkingClient);
     }
-
-    // ---------- PACIENTE ----------
 
     @Test
     void pacientePuedeLeerProfesionales() throws Exception {
@@ -228,8 +221,6 @@ class ProfesionalControllerIntegrationTest {
         assertThat(medicoRepository.findById(medico.getId()).orElseThrow().getNombre()).isEqualTo("Dr. House");
         verifyNoInteractions(parkingClient);
     }
-
-    // ---------- create ----------
 
     @Test
     void medicoYEnfermeroCreanMedicos() throws Exception {
@@ -331,8 +322,6 @@ class ProfesionalControllerIntegrationTest {
         assertThat(profesionalRepository.count()).isEqualTo(2);
     }
 
-    // ---------- lecturas ----------
-
     @Test
     void listadosYBusquedaDevuelvenTipoYMaxCoches() throws Exception {
         Medico m = persistMedico("drlist", "Laura Médica", "COL-L1");
@@ -381,8 +370,6 @@ class ProfesionalControllerIntegrationTest {
                 .andExpect(jsonPath("$.maxCoches").value(1))
                 .andExpect(jsonPath("$.usuarioId").value(e.getUsuario().getId()));
     }
-
-    // ---------- update ----------
 
     @Test
     void actualizarMedicoYEnfermero() throws Exception {
@@ -441,8 +428,6 @@ class ProfesionalControllerIntegrationTest {
         assertThat(medicoRepository.findById(b.getId()).orElseThrow().getNumeroRegistro()).isEqualTo("COL-B");
     }
 
-    // ---------- delete ----------
-
     @Test
     void medicoYEnfermeroBorranProfesionales() throws Exception {
         Medico m = persistMedico(null, "Dr. Borrar", "COL-D");
@@ -452,8 +437,6 @@ class ProfesionalControllerIntegrationTest {
         assertThat(profesionalRepository.count()).isZero();
         perform(delete(BASE + "/" + m.getId()), tokenOf("medico-auth"), null).andExpect(status().isNotFound());
     }
-
-    // ---------- coches ----------
 
     @Test
     void medicoConUnCochePuedeAnadirElSegundo() throws Exception {

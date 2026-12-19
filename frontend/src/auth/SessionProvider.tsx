@@ -32,7 +32,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const isStaff = role === 'MEDICO' || role === 'ENFERMERO';
   const verified = !!session && verifiedGeneration === store.generation;
 
-  // Restauración tras recarga: revalidar con /auth/me.
   useEffect(() => {
     if (!session || verified) return;
     if (session.expiresAt <= Date.now()) {
@@ -51,13 +50,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (controller.signal.aborted || isAbortError(error)) return;
         if (isNotFound(error)) sessionStore.clear('account-gone');
         else if (isApiError(error) && error.kind === 'unauthorized') return;
-        // Red o servidor caído: se mantiene la sesión guardada.
         else setVerifiedGeneration(generation);
       });
     return () => controller.abort();
   }, [session, verified, store.generation]);
 
-  // Caducidad absoluta.
   useEffect(() => {
     if (!session) return;
     const remaining = session.expiresAt - Date.now();
@@ -66,7 +63,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(id);
   }, [session]);
 
-  // El perfil de profesional sale del directorio: recalcular tras invalidarlo.
   useEffect(() => {
     if (!isStaff) return;
     return subscribeDirectory(() => setProfileTick((t) => t + 1));

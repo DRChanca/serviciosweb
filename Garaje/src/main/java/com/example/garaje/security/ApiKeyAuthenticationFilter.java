@@ -16,10 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.List;
 
-/**
- * Autenticación mediante cabecera {@code X-API-Key} para llamadas internas desde {@code clinica-service}
- * o desde el sistema de control de barrera. No es un {@code @Component} para evitar doble registro.
- */
+// Sin @Component: Spring lo registraría dos veces como filtro.
 public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
     public static final String API_KEY_HEADER = "X-API-Key";

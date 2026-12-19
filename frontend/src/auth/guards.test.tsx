@@ -58,7 +58,7 @@ const routes: RouteObject[] = [
   { path: '/403', element: <h1>Prohibido</h1> },
 ];
 
-// El router de datos choca en jsdom con el AbortSignal de Node; MemoryRouter ejercita los mismos guards.
+// El router de datos choca en jsdom con el AbortSignal de Node; se usa MemoryRouter.
 function App() {
   const element = useRoutes(routes);
   const location = useLocation();

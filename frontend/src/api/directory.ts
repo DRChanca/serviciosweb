@@ -2,9 +2,6 @@ import { sessionStore } from '../auth/sessionStore';
 import { api } from './client';
 import type { PacienteResponse, ProfesionalResponse, TipoProfesional } from './types';
 
-// Listas compartidas para resolver nombres (RF-02) y para selectores. Se cachean durante la sesión
-// y se invalidan tras altas, ediciones o bajas. La caché se vacía sola al cambiar de sesión.
-
 type Entry<T> = { promise: Promise<T>; generation: number };
 type Listener = () => void;
 
@@ -21,7 +18,6 @@ function fresh<T>(entry: Entry<T> | null): entry is Entry<T> {
 function remember<T>(load: () => Promise<T>, set: (entry: Entry<T> | null) => void): Entry<T> {
   const entry: Entry<T> = { promise: load(), generation: sessionStore.getState().generation };
   set(entry);
-  // Un fallo no debe quedarse cacheado.
   entry.promise.catch(() => set(null));
   return entry;
 }
@@ -34,7 +30,6 @@ function notify() {
 export const byNombre = (a: { nombre: string }, b: { nombre: string }) =>
   a.nombre.localeCompare(b.nombre, 'es-ES', { sensitivity: 'base' });
 
-/** GET /profesional (cualquier rol). Ordenado por nombre. */
 export function getProfesionales(options: { force?: boolean } = {}): Promise<ProfesionalResponse[]> {
   if (!options.force && fresh(profesionales)) return profesionales.promise;
   return remember(
@@ -43,7 +38,6 @@ export function getProfesionales(options: { force?: boolean } = {}): Promise<Pro
   ).promise;
 }
 
-/** GET /paciente (solo personal). Ordenado por nombre. */
 export function getPacientes(options: { force?: boolean } = {}): Promise<PacienteResponse[]> {
   if (!options.force && fresh(pacientes)) return pacientes.promise;
   return remember(
@@ -52,32 +46,25 @@ export function getPacientes(options: { force?: boolean } = {}): Promise<Pacient
   ).promise;
 }
 
-/** GET /paciente/me (solo PACIENTE). Rechaza con ApiError 404 si la cuenta no tiene ficha. */
 export function getMiPaciente(options: { force?: boolean } = {}): Promise<PacienteResponse> {
   if (!options.force && fresh(miPaciente)) return miPaciente.promise;
   return remember(() => api.get<PacienteResponse>('/paciente/me'), (e) => (miPaciente = e)).promise;
 }
 
-/** No existe GET /profesional/me: se busca el profesional cuyo usuarioId es el id de la cuenta. */
+// No existe GET /profesional/me.
 export async function getMiProfesional(usuarioId: number): Promise<ProfesionalResponse | null> {
   const list = await getProfesionales();
   return list.find((p) => p.usuarioId === usuarioId) ?? null;
 }
 
-/** GET /profesional/{id}. Sin caché: las fichas deben verse actualizadas. */
 export function getProfesional(id: number, signal?: AbortSignal): Promise<ProfesionalResponse> {
   return api.get<ProfesionalResponse>(`/profesional/${id}`, { signal });
 }
 
-/** GET /paciente/{id}. */
 export function getPaciente(id: number, signal?: AbortSignal): Promise<PacienteResponse> {
   return api.get<PacienteResponse>(`/paciente/${id}`, { signal });
 }
 
-/**
- * Búsqueda de profesionales. Con texto usa /profesional/buscar (subcadena, sin distinguir caja, con acentos);
- * sin texto, el listado completo cacheado. `tipo` filtra en el cliente.
- */
 export async function searchProfesionales(
   nombre: string,
   tipo?: TipoProfesional,
@@ -90,7 +77,6 @@ export async function searchProfesionales(
   return list.filter((p) => !tipo || p.tipo === tipo).sort(byNombre);
 }
 
-/** Búsqueda de pacientes (solo personal). Sin texto devuelve el listado completo cacheado. */
 export async function searchPacientes(nombre: string, signal?: AbortSignal): Promise<PacienteResponse[]> {
   const q = nombre.trim();
   const list = q
@@ -117,7 +103,6 @@ export function invalidateDirectory() {
   notify();
 }
 
-/** Para hooks: se llama tras cada invalidación. */
 export function subscribeDirectory(listener: Listener): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -125,7 +110,6 @@ export function subscribeDirectory(listener: Listener): () => void {
 
 export const getDirectoryVersion = () => version;
 
-/** Nombre de una lista por id, o «#id» si no está. */
 export function nombreDe(list: readonly { id: number; nombre: string }[] | undefined, id: number | null | undefined): string {
   if (id === null || id === undefined) return '—';
   return list?.find((x) => x.id === id)?.nombre ?? `#${id}`;

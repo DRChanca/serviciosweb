@@ -75,7 +75,7 @@ class CitaControllerIntegrationTest {
 
     @BeforeEach
     void cleanDb() {
-        // Orden hijas -> padres para respetar las FKs (JOINED: medicos/enfermeros referencian profesionales)
+        // Hijas antes que padres por las FKs.
         citaRepository.deleteAllInBatch();
         tratamientoRepository.deleteAllInBatch();
         nominaRepository.deleteAllInBatch();
@@ -101,8 +101,6 @@ class CitaControllerIntegrationTest {
         pacienteB = pacienteRepository.save(new Paciente("Paciente B", uPacB));
         tokenPacienteB = jwtService.generateToken(uPacB);
     }
-
-    // ---------- helpers ----------
 
     private Usuario persistUser(String username, Rol rol) {
         return usuarioRepository.save(new Usuario(username, "{noop}irrelevante", rol));
@@ -158,8 +156,6 @@ class CitaControllerIntegrationTest {
         assertThat(LocalDateTime.parse(node.get("fecha").asString())).isEqualTo(fecha);
     }
 
-    // ---------- 401 sin token ----------
-
     @Test
     void todosLosEndpointsSinTokenDevuelven401() throws Exception {
         Cita cita = persistCita(medico, pacienteA, F1);
@@ -180,8 +176,6 @@ class CitaControllerIntegrationTest {
         assertThat(citaRepository.count()).isEqualTo(1);
         assertThat(citaRepository.findById(id).orElseThrow().getFecha()).isEqualTo(F1);
     }
-
-    // ---------- POST ----------
 
     @Test
     void pacienteCreaCitaConMedicoYConEnfermeroUsandoSuPacienteIdDelJwt() throws Exception {
@@ -250,8 +244,6 @@ class CitaControllerIntegrationTest {
         assertThat(citaRepository.count()).isZero();
     }
 
-    // ---------- GET / ----------
-
     @Test
     void getAllComoPacienteSoloDevuelveSusCitasOrdenadasPorFecha() throws Exception {
         Cita a3 = persistCita(medico, pacienteA, F3);
@@ -283,8 +275,6 @@ class CitaControllerIntegrationTest {
         perform(auth(get(BASE), token), 404);
     }
 
-    // ---------- GET /{id} ----------
-
     @Test
     void getByIdComoMedicoYEnfermeroDevuelveCualquierCita() throws Exception {
         Cita cita = persistCita(enfermero, pacienteB, F2);
@@ -313,8 +303,6 @@ class CitaControllerIntegrationTest {
         perform(auth(get(BASE + "/999999"), tokenPacienteA), 403);
     }
 
-    // ---------- GET /paciente/{pacienteId} ----------
-
     @Test
     void getByPacienteComoMedicoYEnfermeroDevuelveCitasOrdenadas() throws Exception {
         Cita b2 = persistCita(medico, pacienteB, F2);
@@ -338,8 +326,6 @@ class CitaControllerIntegrationTest {
         perform(auth(get(BASE + "/paciente/" + pacienteB.getId()), tokenPacienteA), 403);
         perform(auth(get(BASE + "/paciente/" + pacienteA.getId()), tokenPacienteB), 403);
     }
-
-    // ---------- GET /profesional/{profesionalId} ----------
 
     @Test
     void getByProfesionalSinRangoDevuelveSusCitasOrdenadas() throws Exception {
@@ -411,8 +397,6 @@ class CitaControllerIntegrationTest {
                 .param("desde", "ayer")
                 .param("hasta", "2027-01-01T00:00:00"), tokenMedico), 400);
     }
-
-    // ---------- PUT ----------
 
     @Test
     void putComoMedicoYEnfermeroActualizaCualquierCita() throws Exception {
@@ -496,8 +480,6 @@ class CitaControllerIntegrationTest {
                 updateBody(medico.getId(), 999999L, F2)), tokenEnfermero), 404);
         assertThat(citaRepository.findById(cita.getId()).orElseThrow().getFecha()).isEqualTo(F1);
     }
-
-    // ---------- DELETE ----------
 
     @Test
     void deleteComoMedicoYEnfermeroBorraCualquierCita() throws Exception {

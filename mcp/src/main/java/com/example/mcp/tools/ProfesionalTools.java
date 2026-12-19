@@ -34,7 +34,6 @@ public class ProfesionalTools {
     public List<Profesional> buscarProfesional(
             @McpToolParam(description = "Nombre o parte del nombre del profesional, p. ej. 'Garcia'")
             String nombre,
-            // Lo inyecta Spring AI y no aparece en el esquema de la tool.
             McpTransportContext context) {
         return gateway.get(context, new ParameterizedTypeReference<>() {},
                 b -> b.path("/api/v1/clinica/profesional/buscar").queryParam("nombre", "{nombre}").build(nombre));

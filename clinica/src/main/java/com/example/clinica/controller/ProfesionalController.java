@@ -27,10 +27,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * CRUD de profesionales (médicos y enfermeros) y gestión de los coches del profesional autenticado.
- * El subrecurso {@code /coche} resuelve siempre el profesional a partir del JWT, nunca de la URL.
- */
 @RestController
 @RequestMapping("/clinica/profesional")
 public class ProfesionalController {
@@ -42,8 +38,6 @@ public class ProfesionalController {
         this.profesionalService = profesionalService;
         this.authz = authz;
     }
-
-    // ---------- CRUD profesionales ----------
 
     @PostMapping("/medico")
     @ResponseStatus(HttpStatus.CREATED)
@@ -103,8 +97,6 @@ public class ProfesionalController {
     public void delete(@PathVariable Long id) {
         profesionalService.delete(id);
     }
-
-    // ---------- coches del profesional autenticado ----------
 
     @PostMapping("/coche")
     @ResponseStatus(HttpStatus.CREATED)

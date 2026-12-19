@@ -145,8 +145,7 @@ public class TratamientoTools {
             @McpToolParam(description = "Nuevo estado: FINALIZADO, EN_CURSO o PARADO", required = false)
             EstadoTratamiento estado,
             McpTransportContext context) {
-        // El PUT exige todos los campos y, si profesionalId llega nulo, reasigna el tratamiento al
-        // profesional autenticado; por eso se rellenan los omitidos con los valores actuales.
+        // El PUT exige todos los campos; con profesionalId nulo reasigna al profesional autenticado.
         Tratamiento actual = obtenerTratamiento(tratamientoId, context);
         var request = new UpdateTratamientoRequest(
                 nombre != null ? nombre : actual.nombre(),

@@ -25,16 +25,13 @@ const euros = new Intl.NumberFormat('es-ES', {
   useGrouping: 'always',
 });
 
-/** `1.234,56 €` (agrupa también los miles de 4 cifras). */
 export function formatEuros(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—';
   return euros.format(value);
 }
 
-/** Collator es-ES para ordenar textos. */
 export const collator = new Intl.Collator('es-ES', { sensitivity: 'base', numeric: true });
 
-/** Subcadena sin distinguir mayúsculas, conservando acentos (como el backend). */
 export function includesText(haystack: string, needle: string): boolean {
   const q = needle.trim().toLocaleLowerCase('es-ES');
   return q === '' || haystack.toLocaleLowerCase('es-ES').includes(q);

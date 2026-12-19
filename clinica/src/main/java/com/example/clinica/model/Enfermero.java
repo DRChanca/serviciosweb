@@ -3,7 +3,6 @@ package com.example.clinica.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
-/** Enfermero de la clínica: sin atributos propios. Puede tener hasta {@value #MAX_COCHES} coche. */
 @Entity
 @Table(name = "enfermeros")
 public class Enfermero extends Profesional {

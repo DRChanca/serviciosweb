@@ -36,7 +36,6 @@ const TIPO_OPCIONES = [
 ];
 
 function cargar(nombre: string, tipo: Filtro, signal: AbortSignal): Promise<ProfesionalResponse[]> {
-  // /buscar no filtra por tipo: con texto se combina con filtro local.
   if (nombre) return searchProfesionales(nombre, tipo || undefined, signal);
   if (tipo === 'MEDICO') return api.get<ProfesionalResponse[]>('/profesional/medico', { signal });
   if (tipo === 'ENFERMERO') return api.get<ProfesionalResponse[]>('/profesional/enfermero', { signal });

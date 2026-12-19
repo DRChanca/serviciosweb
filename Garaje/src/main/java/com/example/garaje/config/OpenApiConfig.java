@@ -12,10 +12,6 @@ import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Swagger UI: http://localhost:8082/docs/parking/swagger-ui.html (en Docker: http://servidor:8080/docs/parking/swagger-ui.html)
- * Acepta un JWT de la clinica (MEDICO/ENFERMERO) o la X-API-Key interna; basta con rellenar uno en "Authorize".
- */
 @Configuration
 public class OpenApiConfig {
 
@@ -42,7 +38,7 @@ public class OpenApiConfig {
                                 .type(SecurityScheme.Type.APIKEY)
                                 .in(SecurityScheme.In.HEADER)
                                 .name("X-API-Key")))
-                // Dos requisitos separados = OR: vale cualquiera de los dos.
+                // Dos requisitos separados = OR.
                 .addSecurityItem(new SecurityRequirement().addList(BEARER))
                 .addSecurityItem(new SecurityRequirement().addList(API_KEY));
     }

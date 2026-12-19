@@ -57,7 +57,6 @@ export function AgendaPage() {
   const { profesionalId: miProfesionalId } = useSession();
   const [params] = useSearchParams();
 
-  // /agenda?profesionalId=3 (enlace desde la ficha del profesional) abre su agenda.
   const inicial = (): Filtro => {
     const id = Number(params.get('profesionalId'));
     const desdeUrl = Number.isInteger(id) && id > 0;
@@ -78,7 +77,6 @@ export function AgendaPage() {
     [aplicado],
   );
   const acciones = useCitaAcciones({ staff: true, reload });
-  // GET /cita no viene ordenado para el personal: se ordena por fecha en el cliente.
   const { sorted, sort, toggle } = useSort(data ?? [], { fecha: (c) => c.fecha }, { key: 'fecha', dir: 'asc' });
   const { pageItems, page, setPage, total, pageSize } = usePagination(sorted, aplicado);
 

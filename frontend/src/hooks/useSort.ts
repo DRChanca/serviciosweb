@@ -9,10 +9,6 @@ export interface SortState<K extends string = string> {
 
 type Getter<T> = (row: T) => string | number | null | undefined;
 
-/**
- * Orden local reversible. `getters` dice qué valor ordena cada columna.
- * Textos con collator es-ES; números por valor; vacíos al final.
- */
 export function useSort<T, K extends string>(
   rows: readonly T[],
   getters: Record<K, Getter<T>>,
@@ -32,7 +28,7 @@ export function useSort<T, K extends string>(
       const cmp = typeof va === 'number' && typeof vb === 'number' ? va - vb : collator.compare(String(va), String(vb));
       return cmp * factor;
     });
-    // getters suele ser un literal: se ordena por filas y criterio.
+    // getters no va en las dependencias: suele ser un literal nuevo en cada render.
   }, [rows, sort]);
 
   const toggle = (key: K) =>

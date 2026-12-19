@@ -12,14 +12,9 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
   value: string;
   options: readonly SelectOption[];
   onChange: (value: string) => void;
-  /** Primera opción vacía («Selecciona…», «Todos»…). Omitir para no tenerla. */
   placeholder?: string;
 }
 
-/**
- * select.input. Los valores son cadenas: convierte ids con String(id) / Number(value).
- * Sin opciones muestra «No hay opciones disponibles» y queda desactivado.
- */
 export function Select({ value, options, onChange, placeholder, className, id, disabled, ...rest }: SelectProps) {
   const control = useFieldControl(id);
   const empty = options.length === 0;

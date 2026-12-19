@@ -58,8 +58,6 @@ class EstanciaControllerIntegrationTest {
         matriculaRegistradaRepository.deleteAllInBatch();
     }
 
-    // ---------- helpers ----------
-
     private String tokenFor(String username, Long uid, String role) {
         long now = System.currentTimeMillis();
         return Jwts.builder()
@@ -112,8 +110,6 @@ class EstanciaControllerIntegrationTest {
     private static LocalDateTime haceHoras(long horas) {
         return LocalDateTime.now().minusHours(horas).truncatedTo(ChronoUnit.SECONDS);
     }
-
-    // ---------- Seguridad ----------
 
     @Test
     void sinCredencialesDevuelve401() throws Exception {
@@ -183,8 +179,6 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(status().isOk());
     }
 
-    // ---------- POST /parking/estancia ----------
-
     @Test
     void createSoloConMatriculaRegistraEntradaAhora() throws Exception {
         registrar("1234ABC", 1L);
@@ -237,7 +231,6 @@ class EstanciaControllerIntegrationTest {
 
     @Test
     void createHistoricoNoRequiereAutorizacionNiImpideAbierta() throws Exception {
-        // Matrícula no registrada y con una estancia abierta: el histórico cerrado se admite igualmente
         estancia("5555EEE", haceHoras(1), null);
         LocalDateTime llegada = LocalDateTime.of(2026, 1, 10, 8, 0);
         LocalDateTime salida = LocalDateTime.of(2026, 1, 10, 17, 30);
@@ -296,8 +289,6 @@ class EstanciaControllerIntegrationTest {
         assertThat(estanciaRepository.count()).isZero();
     }
 
-    // ---------- GET /parking/estancia, GET /parking/estancia/{id} ----------
-
     @Test
     void findAllYFindByIdFuncionanYDevuelven404O400() throws Exception {
         Estancia e1 = estancia("1000AAA", LocalDateTime.of(2026, 2, 1, 9, 0), null);
@@ -323,14 +314,11 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value(400));
     }
 
-    // ---------- PUT /parking/estancia/{id} ----------
-
     @Test
     void updateActualizaYControlaErrores() throws Exception {
         Estancia e1 = estancia("1111AAA", LocalDateTime.of(2026, 3, 1, 8, 0), null);
         estancia("2222BBB", LocalDateTime.of(2026, 3, 1, 9, 0), null);
 
-        // Cierra la estancia y normaliza la matrícula
         mockMvc.perform(put(BASE + "/" + e1.getId())
                         .header(AUTH, bearerMedico())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -342,7 +330,6 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(jsonPath("$.horaLlegada").value("2026-03-01T07:30:00"))
                 .andExpect(jsonPath("$.horaSalida").value("2026-03-01T14:00:00"));
 
-        // Reabrirla con la matrícula de otro coche que ya está dentro -> 409
         mockMvc.perform(put(BASE + "/" + e1.getId())
                         .header(ApiKeyAuthenticationFilter.API_KEY_HEADER, apiKey)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -350,7 +337,6 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409));
 
-        // Reabrirla con su propia matrícula sí es válido
         mockMvc.perform(put(BASE + "/" + e1.getId())
                         .header(AUTH, bearerEnfermero())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -358,7 +344,6 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.horaSalida").value(nullValue()));
 
-        // Salida anterior a la llegada -> 400
         mockMvc.perform(put(BASE + "/" + e1.getId())
                         .header(AUTH, bearerMedico())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -366,7 +351,6 @@ class EstanciaControllerIntegrationTest {
                                 LocalDateTime.of(2026, 3, 1, 9, 0)))))
                 .andExpect(status().isBadRequest());
 
-        // Datos inválidos (sin matrícula ni horaLlegada) -> 400 con errores por campo
         mockMvc.perform(put(BASE + "/" + e1.getId())
                         .header(AUTH, bearerMedico())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -375,7 +359,6 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(jsonPath("$.fieldErrors.matricula").exists())
                 .andExpect(jsonPath("$.fieldErrors.horaLlegada").exists());
 
-        // ID inexistente -> 404
         mockMvc.perform(put(BASE + "/999999")
                         .header(AUTH, bearerMedico())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -383,8 +366,6 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }
-
-    // ---------- DELETE /parking/estancia/{id} ----------
 
     @Test
     void deleteEliminaYDevuelve204O404() throws Exception {
@@ -399,8 +380,6 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
     }
-
-    // ---------- GET /parking/estancia/dentro[/{profesionalId}] ----------
 
     @Test
     void cochesDentroGlobalOrdenadoPorLlegada() throws Exception {
@@ -442,8 +421,6 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // ---------- POST /parking/estancia/sale ----------
-
     @Test
     void saleRegistraSalidaYNormalizaMatricula() throws Exception {
         registrar("1234ABC", 1L);
@@ -464,7 +441,6 @@ class EstanciaControllerIntegrationTest {
         assertThat(salida).isAfterOrEqualTo(antes).isBeforeOrEqualTo(LocalDateTime.now().plusSeconds(1));
         assertThat(estanciaRepository.findById(abierta.getId()).orElseThrow().getHoraSalida()).isNotNull();
 
-        // Ya ha salido -> 404
         mockMvc.perform(post(BASE + "/sale")
                         .header(AUTH, bearerMedico())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -506,8 +482,6 @@ class EstanciaControllerIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.matricula").exists());
     }
-
-    // ---------- GET /parking/estancia/historial/{profesionalId} ----------
 
     @Test
     void historialDevuelveEstanciasDelProfesionalOrdenadasDesc() throws Exception {

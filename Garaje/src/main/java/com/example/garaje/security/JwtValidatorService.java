@@ -10,10 +10,6 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
 
-/**
- * Validación local de JWT HS256 emitidos por {@code clinica-service}, usando el mismo
- * {@code JWT_SECRET} e {@code issuer} compartidos.
- */
 @Service
 public class JwtValidatorService {
 
@@ -42,11 +38,6 @@ public class JwtValidatorService {
         this.issuer = properties.getIssuer();
     }
 
-    /**
-     * Verifica firma HS256, expiración, issuer y claims obligatorios.
-     *
-     * @throws JwtException si el token no es válido
-     */
     public JwtPrincipal parseAndValidate(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(key)

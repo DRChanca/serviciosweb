@@ -46,8 +46,7 @@ public class LogClient {
                 .baseUrl(baseUrl.trim())
                 .defaultHeader("X-API-Key", apiKey.trim())
                 .build();
-        // Un hilo y cola acotada: si el servicio de logs va lento o está caído se descartan
-        // registros en vez de retener peticiones o acumular memoria.
+        // Cola acotada: si el servicio de logs no responde se descartan registros.
         this.executor = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS,
                 new ArrayBlockingQueue<>(MAX_PENDIENTES),
                 r -> {

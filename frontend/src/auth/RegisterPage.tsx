@@ -81,7 +81,6 @@ export function RegisterPage() {
 
     setBusy(true);
     try {
-      // El alta lleva siempre a /inicio (diseno.md), no al destino guardado.
       sessionStore.setReturnTo(null);
       await register(request);
     } catch (error) {

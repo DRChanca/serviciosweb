@@ -14,14 +14,11 @@ const KNOWN: Record<string, { label: string; tone: BadgeTone }> = {
 };
 
 export interface BadgeProps {
-  /** Valor de enum (EN_CURSO, PARADO, FINALIZADO, MEDICO, ENFERMERO, DENTRO) o texto libre. */
   value: EstadoTratamiento | TipoProfesional | 'DENTRO' | (string & {});
-  /** Fuerza el tono para textos libres («Vinculada» → active). */
   tone?: BadgeTone;
   className?: string;
 }
 
-/** Insignia con texto (el estado nunca se transmite solo con color). */
 export function Badge({ value, tone, className }: BadgeProps) {
   const known = KNOWN[value];
   const finalTone = tone ?? known?.tone ?? 'neutral';

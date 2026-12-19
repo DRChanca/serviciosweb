@@ -12,7 +12,6 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
-/** Paciente de la clínica. La cuenta {@code usuario} es opcional pero única (relación 1:1). */
 @Entity
 @Table(name = "pacientes")
 public class Paciente {

@@ -10,14 +10,6 @@ export const MSG_NOT_FOUND = 'No se ha encontrado el registro';
 export const MSG_PARKING_UNAVAILABLE = 'El servicio de parking no está disponible ahora mismo. Inténtalo más tarde.';
 export const MSG_SESSION_EXPIRED = 'Tu sesión ha caducado';
 
-/**
- * - `network`: sin respuesta (red caída, servidor apagado).
- * - `server`: 405, 5xx o respuesta que no es un ApiError de clínica. Mensaje genérico.
- * - `parking`: 502 de /profesional/coche/** (Garaje no responde).
- * - `unauthorized`: 401 con sesión; ya se ha cerrado la sesión.
- * - `forbidden`: 403.
- * - `client`: resto de 4xx con ApiError (400, 404, 409…). `message` es el del servidor.
- */
 export type ApiErrorKind = 'network' | 'server' | 'parking' | 'unauthorized' | 'forbidden' | 'client';
 
 export class ApiError extends Error {
@@ -25,7 +17,6 @@ export class ApiError extends Error {
   readonly status: number;
   readonly kind: ApiErrorKind;
   readonly fieldErrors?: Record<string, string>;
-  /** Mensaje original del servidor, si lo hubo. No se muestra cuando `kind` es server o parking. */
   readonly serverMessage?: string;
 
   constructor(init: {
@@ -65,7 +56,6 @@ export const isNotFound = (error: unknown) => isStatus(error, 404);
 export const isConflict = (error: unknown) => isStatus(error, 409);
 export const isForbidden = (error: unknown) => isStatus(error, 403);
 
-/** Mensaje mostrable para cualquier error (también los que no son ApiError). */
 export function errorMessage(error: unknown): string {
   return isApiError(error) ? error.message : MSG_CONNECTION;
 }
@@ -76,7 +66,6 @@ export type Query = Record<string, QueryValue>;
 export interface RequestOptions {
   query?: Query;
   signal?: AbortSignal;
-  /** false en login y registro: ni se envía Bearer ni un 401 cierra la sesión. */
   auth?: boolean;
 }
 
@@ -191,5 +180,4 @@ export const api = {
   delete: (path: string, options?: RequestOptions) => request<void>('DELETE', path, undefined, options),
 };
 
-/** Segmento de ruta seguro (p. ej. matrícula). */
 export const segment = (value: string | number) => encodeURIComponent(String(value));

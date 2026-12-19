@@ -4,27 +4,19 @@ import { Modal } from './Modal';
 
 export interface ConfirmDialogProps {
   open: boolean;
-  /** Pregunta concreta: «¿Eliminar a Ana López?». */
   title: string;
-  /** Consecuencias. Para borrados se añade «Esta acción no se puede deshacer.» si `irreversible`. */
   description?: ReactNode;
-  /** Verbo concreto: «Eliminar paciente», «Cancelar cita». */
   confirmLabel: string;
-  /** Texto de la acción segura. Por defecto «Volver». */
   cancelLabel?: string;
   onConfirm: () => void;
   onClose: () => void;
-  /** Mientras es true: botón «…» desactivado y Escape no cierra. */
   busy?: boolean;
   busyLabel?: string;
-  /** Error del intento anterior; el diálogo sigue abierto. */
   error?: string | null;
-  /** 'danger' (rojo, por defecto) o 'primary'. */
   tone?: 'danger' | 'primary';
   irreversible?: boolean;
 }
 
-/** Confirmación con foco inicial en la acción segura. */
 export function ConfirmDialog({
   open,
   title,

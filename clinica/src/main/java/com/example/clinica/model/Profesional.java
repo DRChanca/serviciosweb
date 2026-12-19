@@ -14,11 +14,6 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
-/**
- * Profesional de la clínica (abstracto). Se especializa en {@link Medico} y {@link Enfermero}
- * mediante herencia JPA {@code JOINED}: los datos comunes viven en {@code profesionales} y cada
- * subclase en su propia tabla enlazada por {@code id}. La cuenta {@code usuario} es opcional pero única (1:1).
- */
 @Entity
 @Table(name = "profesionales")
 @Inheritance(strategy = InheritanceType.JOINED)

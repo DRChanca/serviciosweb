@@ -6,7 +6,6 @@ const TEXT = {
   'account-gone': 'La cuenta ya no existe',
 } as const;
 
-/** Aviso en el login tras caducar la sesión o desaparecer la cuenta. */
 export function SessionNoticeBanner() {
   const { notice, dismissNotice } = useSession();
   if (!notice) return null;

@@ -1,17 +1,13 @@
-# En local:      cp .env.example .env   y luego   docker compose up -d --build
-# En el worker:  las imagenes ya vienen construidas del registro de GitHub (IMAGE_PREFIX)
-#                y solo se hace  docker compose pull && docker compose up -d --no-build
+# En local: cp .env.example .env y luego docker compose up -d --build
 name: serviciosweb
 
 x-spring: &spring
   restart: unless-stopped
   mem_limit: 512m
 
-# JAVA_OPTS vacio = la JVM se ajusta sola. El despliegue lo rellena en maquinas con poca memoria.
 x-java: &java
   JAVA_TOOL_OPTIONS: ${JAVA_OPTS:-}
 
-# Cada servicio tiene su propio PostgreSQL (contenedor y volumen). Comparten usuario y contraseña.
 x-postgres: &postgres
   image: postgres:17-alpine
   restart: unless-stopped
@@ -126,7 +122,6 @@ services:
       PARKING_SERVICE_URL: http://parking:8082
       LOGS_SERVICE_URL: http://logs:8084
       LOGS_API_KEY: ${LOGS_API_KEY}
-    # Entrada de las maquinas (la barrera del parking). El navegador entra por el frontend.
     ports:
       - "${GATEWAY_PORT:-8080}:8080"
     depends_on:

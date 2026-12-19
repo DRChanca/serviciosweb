@@ -4,17 +4,11 @@ import { cx } from './cx';
 export interface ModalProps {
   open: boolean;
   title: string;
-  /** Escape, «Volver» o cierre del diálogo. */
   onClose: () => void;
-  /** Si se indica, el contenido va dentro de un <form noValidate> que llama a onSubmit. */
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
-  /** Botones del pie (.actions). El de envío debe ser type="submit". */
   actions?: ReactNode;
-  /** Mientras es true, Escape no cierra (p. ej. guardando). */
   busy?: boolean;
-  /** Elemento que recibe el foco al abrir. Por defecto, el primer campo o botón. */
   initialFocusRef?: RefObject<HTMLElement | null>;
-  /** Ref del <form> (para useFormErrors().formRef). */
   formRef?: RefObject<HTMLFormElement | null>;
   className?: string;
   children?: ReactNode;
@@ -23,10 +17,6 @@ export interface ModalProps {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/**
- * dialog.dialog nativo con showModal(). Contiene el foco, Escape cierra y al cerrar devuelve el foco
- * al elemento que lo abrió (o al h1 si ya no existe, p. ej. tras borrar la fila).
- */
 export function Modal({
   open,
   title,
@@ -111,7 +101,7 @@ export function Modal({
       onKeyDown={handleKeyDown}
       onCancel={(e) => e.preventDefault()}
       onClose={() => {
-        // El navegador puede cerrar el diálogo por su cuenta (Escape repetido): sincronizar el estado.
+        // El navegador puede cerrar el diálogo por su cuenta (Escape repetido).
         if (openRef.current) onCloseRef.current();
       }}
     >

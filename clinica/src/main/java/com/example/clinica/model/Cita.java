@@ -13,7 +13,6 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-/** Cita entre un profesional y un paciente en una fecha/hora concreta. */
 @Entity
 @Table(name = "citas", indexes = {
         @Index(name = "idx_citas_profesional_fecha", columnList = "profesional_id, fecha"),

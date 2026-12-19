@@ -15,7 +15,6 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
-/** Tratamiento que un profesional aplica a un paciente. */
 @Entity
 @Table(name = "tratamientos", indexes = {
         @Index(name = "idx_tratamientos_paciente", columnList = "paciente_id"),
