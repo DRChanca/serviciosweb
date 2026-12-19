@@ -33,7 +33,7 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers("/docs/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/parking/matricula", "/parking/matricula/**", "/parking/estancia", "/parking/estancia/**")
                         .hasAnyRole("MEDICO", "ENFERMERO", "INTERNAL_SERVICE")

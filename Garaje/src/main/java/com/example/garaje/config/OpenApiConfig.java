@@ -5,11 +5,15 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.swagger.v3.oas.models.servers.Server;
+
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Swagger UI: http://localhost:8082/swagger-ui.html
+ * Swagger UI: http://localhost:8082/docs/parking/swagger-ui.html (en Docker: http://servidor:8080/docs/parking/swagger-ui.html)
  * Acepta un JWT de la clinica (MEDICO/ENFERMERO) o la X-API-Key interna; basta con rellenar uno en "Authorize".
  */
 @Configuration
@@ -21,6 +25,9 @@ public class OpenApiConfig {
     @Bean
     OpenAPI parkingOpenApi() {
         return new OpenAPI()
+                .servers(List.of(
+                        new Server().url("/api/v1").description("A traves de la API Gateway"),
+                        new Server().url("/").description("Directo al servicio (solo en local)")))
                 .info(new Info()
                         .title("Parking API")
                         .version("v1")
