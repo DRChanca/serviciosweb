@@ -1,8 +1,5 @@
 import type { Rol } from './api/types';
 
-// Mapa de rutas de la SPA (docs/diseno.md, «Rutas y navegación»). Lo usan el router, el menú y el
-// retorno tras login. Las pantallas enlazan entre dominios solo mediante `paths`.
-
 export const P: readonly Rol[] = ['PACIENTE'];
 export const S: readonly Rol[] = ['MEDICO', 'ENFERMERO'];
 export const M: readonly Rol[] = ['MEDICO'];
@@ -16,7 +13,6 @@ export const paths = {
   inicio: '/inicio',
   perfil: '/perfil',
   misCitas: '/mis-citas',
-  /** Abre el diálogo de pedir cita, con profesional preseleccionado opcional. */
   pedirCita: (profesionalId?: number) =>
     profesionalId ? `/mis-citas?nueva=1&profesionalId=${profesionalId}` : '/mis-citas?nueva=1',
   misTratamientos: '/mis-tratamientos',
@@ -39,17 +35,14 @@ export const paths = {
   forbidden: '/403',
 } as const;
 
-/** Lista y detalle de tratamientos según el rol. */
 export const tratamientoPaths = (rol: Rol | null) =>
   rol === 'PACIENTE'
     ? { list: paths.misTratamientos, detail: paths.miTratamiento }
     : { list: paths.tratamientos, detail: paths.tratamiento };
 
-/** Lista y detalle de nóminas según el rol. */
 export const nominaPaths = (rol: Rol | null) =>
   rol === 'ENFERMERO' ? { list: paths.misNominas, detail: paths.miNomina } : { list: paths.nominas, detail: paths.nomina };
 
-/** Prefijos protegidos y roles que los pueden ver. Rutas «/x» cubren también «/x/:id». */
 export const ROUTE_ACCESS: readonly { prefix: string; roles: readonly Rol[] }[] = [
   { prefix: paths.inicio, roles: A },
   { prefix: paths.perfil, roles: P },
@@ -64,7 +57,6 @@ export const ROUTE_ACCESS: readonly { prefix: string; roles: readonly Rol[] }[] 
   { prefix: paths.misCoches, roles: S },
 ];
 
-/** ¿Puede este rol abrir esta ruta interna? Rutas desconocidas → false. */
 export function canAccess(path: string, rol: Rol): boolean {
   const pathname = path.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
   const entry = ROUTE_ACCESS.find((r) => pathname === r.prefix || pathname.startsWith(`${r.prefix}/`));

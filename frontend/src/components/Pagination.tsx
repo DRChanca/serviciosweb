@@ -1,14 +1,11 @@
 export interface PaginationProps {
-  /** Página actual, empezando en 1. */
   page: number;
-  /** Número total de elementos. */
   total: number;
   pageSize: number;
   onChange: (page: number) => void;
   label?: string;
 }
 
-/** Anterior · «2 de 4» · Siguiente. No se muestra si solo hay una página. */
 export function Pagination({ page, total, pageSize, onChange, label = 'Paginación' }: PaginationProps) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;

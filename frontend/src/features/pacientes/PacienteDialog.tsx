@@ -10,7 +10,6 @@ type Field = 'nombre' | 'usuarioId';
 
 export interface PacienteDialogProps {
   open: boolean;
-  /** Sin paciente: alta. Con paciente (cargado por GET /paciente/{id}): edición. */
   paciente?: PacienteResponse;
   onClose: () => void;
   onSaved: (paciente: PacienteResponse) => void;
@@ -44,14 +43,12 @@ export function PacienteDialog({ open, paciente, onClose, onSaved }: PacienteDia
 
   const submit = async () => {
     if (busy || !form.setLocal(validate())) return;
-    // Quitar o sustituir la cuenta vinculada exige un segundo paso explícito.
     if (cambiaCuenta && !confirmarCuenta) {
       setConfirmarCuenta(true);
       return;
     }
     setBusy(true);
     try {
-      // PUT es un reemplazo completo: usuarioId siempre se envía para no desvincular la cuenta.
       const body: PacienteRequest = { nombre: nombre.trim(), usuarioId: parseOptionalId(cuenta) };
       const saved = paciente
         ? await api.put<PacienteResponse>(`/paciente/${paciente.id}`, body)

@@ -5,17 +5,13 @@ import { cx } from './cx';
 export interface Column<T> {
   key: string;
   label: string;
-  /** Contenido de la celda. Si falta, se muestra row[key]. */
   render?: (row: T) => ReactNode;
   align?: 'left' | 'right';
-  /** Muestra el botón de orden en la cabecera (requiere `onSort`). */
   sortable?: boolean;
-  /** Columna de acciones: en móvil la celda no lleva etiqueta. */
   isAction?: boolean;
 }
 
 export interface DataTableProps<T> {
-  /** Descripción para lectores de pantalla (caption oculto). */
   caption: string;
   columns: readonly Column<T>[];
   rows: readonly T[];
@@ -26,10 +22,6 @@ export interface DataTableProps<T> {
   className?: string;
 }
 
-/**
- * table.table semántica. Hasta 1050 px las filas se apilan con la etiqueta de cada columna (data-label).
- * No pinta estado vacío: decide la pantalla (EmptyState) cuando rows está vacío.
- */
 export function DataTable<T>({ caption, columns, rows, rowKey, sort, onSort, busy, className }: DataTableProps<T>) {
   return (
     <table className={cx('table', className)} aria-busy={busy || undefined}>

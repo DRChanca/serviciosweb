@@ -10,9 +10,7 @@ type Field = 'profesionalId' | 'dineroAlMes';
 
 export interface NominaDialogProps {
   open: boolean;
-  /** Sin nómina: alta. Con nómina (cargada por GET /nomina/{id}): edición. */
   nomina?: NominaResponse;
-  /** Profesional preseleccionado en el alta. */
   profesionalId?: number | null;
   onClose: () => void;
   onSaved: (nomina: NominaResponse) => void;
@@ -44,7 +42,6 @@ export function NominaDialog({ open, nomina, profesionalId: preset, onClose, onS
     if (busy || !form.setLocal(validate())) return;
     setBusy(true);
     try {
-      // PUT completo: siempre se envían ambos campos.
       const body: NominaRequest = { dineroAlMes: parseImporte(importe)!, profesionalId: Number(profesionalId) };
       const saved = nomina ? await updateNomina(nomina.id, body) : await createNomina(body);
       toast.success(nomina ? 'Cambios guardados' : 'Nómina creada');

@@ -54,8 +54,6 @@ class TratamientoServiceTest {
         em.clear();
     }
 
-    // ---------- create ----------
-
     @Test
     void createConEstadoNuloQuedaEnCursoConMedico() {
         Tratamiento t = service.create("  Fisioterapia  ", medico.getId(), paciente1.getId(), null);
@@ -102,8 +100,6 @@ class TratamientoServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class);
         assertThat(repository.count()).isZero();
     }
-
-    // ---------- lecturas ----------
 
     @Test
     void findByIdDevuelveElTratamientoOLanza() {
@@ -198,8 +194,6 @@ class TratamientoServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    // ---------- update ----------
-
     @Test
     void updateCambiaTodosLosCampos() {
         Tratamiento t = service.create("Fisioterapia", medico.getId(), paciente1.getId(), null);
@@ -257,8 +251,6 @@ class TratamientoServiceTest {
         assertThat(leido.getProfesional().getId()).isEqualTo(medico.getId());
         assertThat(leido.getPaciente().getId()).isEqualTo(paciente1.getId());
     }
-
-    // ---------- delete ----------
 
     @Test
     void deleteEliminaManteniendoPacienteYProfesional() {

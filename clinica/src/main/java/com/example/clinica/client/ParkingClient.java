@@ -19,12 +19,6 @@ import tools.jackson.databind.json.JsonMapper;
 import java.util.List;
 import java.util.function.Supplier;
 
-/**
- * Cliente HTTP del servicio de parking (Garaje). Envía la cabecera {@code X-API-Key} (configurada en el
- * {@link RestClient} {@code parkingRestClient}) y traduce los errores remotos a excepciones de la clínica:
- * 400 → {@link IllegalArgumentException}, 404 → {@link ResourceNotFoundException},
- * 409 → {@link DuplicateResourceException}, resto (401, 403, 5xx, red) → {@link ParkingServiceException}.
- */
 @Component
 public class ParkingClient {
 
@@ -81,8 +75,6 @@ public class ParkingClient {
                 .toBodilessEntity());
     }
 
-    // ---------- /parking/estancia ----------
-
     public List<EstanciaParkingResponse> obtenerHistorialPorProfesional(Long profesionalId) {
         return orEmpty(call(() -> restClient.get()
                 .uri("/parking/estancia/historial/{profesionalId}", profesionalId)
@@ -97,15 +89,12 @@ public class ParkingClient {
                 .body(ESTANCIAS)));
     }
 
-    // ---------- traducción de errores ----------
-
     private static <T> T call(Supplier<T> request) {
         try {
             return request.get();
         } catch (RestClientResponseException ex) {
             throw translate(ex);
         } catch (RestClientException ex) {
-            // ResourceAccessException (red/timeout) y fallos de conversión de la respuesta
             throw new ParkingServiceException("No se pudo comunicar con el servicio de parking", ex);
         }
     }
@@ -129,7 +118,6 @@ public class ParkingClient {
                 "Error del servicio de parking (HTTP " + status + ")", ex);
     }
 
-    /** Extrae {@code message} del cuerpo {@code ApiError} de Garaje; {@code null} si no es JSON válido. */
     private static String extractMessage(RestClientResponseException ex) {
         String body = ex.getResponseBodyAsString();
         if (body == null || body.isBlank()) {

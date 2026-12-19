@@ -44,7 +44,6 @@ export function TratamientosPage() {
   const [alta, setAlta] = useState(false);
 
   const estado = readEstado(params.get('estado'));
-  // Paciente y profesional son vistas excluyentes: cada una tiene su propio endpoint.
   const pacienteId = isStaff ? parseOptionalId(params.get('pacienteId') ?? '') : null;
   const profesionalId = isStaff && pacienteId === null ? parseOptionalId(params.get('profesionalId') ?? '') : null;
   const filtered = estado !== '' || pacienteId !== null || profesionalId !== null;
@@ -69,7 +68,6 @@ export function TratamientosPage() {
         return api.get<TratamientoResponse[]>(`/tratamiento/paciente/${pacienteId}`, { query: { estado }, signal });
       }
       if (profesionalId !== null) {
-        // Este endpoint no admite estado: se filtra en cliente.
         const list = await api.get<TratamientoResponse[]>(`/tratamiento/profesional/${profesionalId}`, { signal });
         return estado ? list.filter((t) => t.estado === estado) : list;
       }

@@ -3,7 +3,6 @@ import { paths } from '../routes';
 import { Card } from './Card';
 import { PageHeader } from './PageHeader';
 
-/** 404 de la SPA con sesión (dentro del AppShell). Sin sesión se usa NotFoundPublic. */
 export function NotFoundPage() {
   return (
     <>

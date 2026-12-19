@@ -7,7 +7,6 @@ import { Brand } from './Brand';
 import { isSectionActive, NavItem } from './NavItem';
 
 export interface AppShellProps {
-  /** Nombre visible de la persona (ficha propia o username). */
   userName: string;
   role: Rol;
   items: readonly NavEntry[];
@@ -15,10 +14,6 @@ export interface AppShellProps {
   children: ReactNode;
 }
 
-/**
- * Barra lateral fija de 238 px con menú por rol y cuenta al pie. Hasta 800 px, cabecera en flujo con
- * botón «Menú» que se cierra al navegar o con Escape. Mueve el foco al h1 en cada navegación.
- */
 export function AppShell({ userName, role, items, onLogout, children }: AppShellProps) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);

@@ -66,7 +66,7 @@ class AuthControllerIntegrationTest {
 
     @BeforeEach
     void cleanDb() {
-        // Orden hijas -> padres para respetar las FKs (JOINED: medicos/enfermeros referencian profesionales)
+        // Hijas antes que padres por las FKs.
         citaRepository.deleteAllInBatch();
         tratamientoRepository.deleteAllInBatch();
         nominaRepository.deleteAllInBatch();
@@ -76,8 +76,6 @@ class AuthControllerIntegrationTest {
         profesionalRepository.deleteAllInBatch();
         usuarioRepository.deleteAllInBatch();
     }
-
-    // ---------- helpers ----------
 
     private Map<String, Object> registerBody(String username, String rol, String nombre) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -109,8 +107,6 @@ class AuthControllerIntegrationTest {
     private Usuario persistUser(String username, Rol rol) {
         return usuarioRepository.save(new Usuario(username, passwordEncoder.encode(PASSWORD), rol));
     }
-
-    // ---------- register ----------
 
     @Test
     void registerComoPacienteCreaUsuarioYPacienteVinculado() throws Exception {
@@ -275,8 +271,6 @@ class AuthControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value(400));
     }
 
-    // ---------- login ----------
-
     @Test
     void loginPorUsernameDevuelveToken() throws Exception {
         postJson("/register", registerBody("login", "MEDICO", null, "R-LOGIN"), 201);
@@ -320,8 +314,6 @@ class AuthControllerIntegrationTest {
         assertThat(json(r).get("fieldErrors").has("username")).isTrue();
         assertThat(json(r).get("fieldErrors").has("password")).isTrue();
     }
-
-    // ---------- me ----------
 
     @Test
     void meConTokenValidoDevuelvePerfil() throws Exception {

@@ -2,19 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { isApiError, MSG_CONNECTION, MSG_FORBIDDEN_ACTION } from '../api/client';
 
 export interface FromApiErrorOptions {
-  /** Mensaje por estado que sustituye al del servidor (p. ej. {409: 'No se puede eliminar…'}). */
   messages?: Partial<Record<number, string>>;
-  /** Traduce claves del backend a nombres de campo del formulario si difieren. */
   fieldMap?: Record<string, string>;
 }
 
-/**
- * Errores de un formulario: por campo y un aviso general.
- * - `setLocal(errors)`: validación local. Enfoca el primer campo con error.
- * - `fromApiError(err)`: 400 con fieldErrors → por campo (+ resumen si hay varios); el resto → aviso.
- *   Devuelve true si el error tenía errores de campo.
- * Pon `ref={form.formRef}` en el <form> para que funcione el foco.
- */
 export function useFormErrors<F extends string = string>() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<F, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -52,7 +43,6 @@ export function useFormErrors<F extends string = string>() {
     });
   }, []);
 
-  /** Devuelve true si no hay errores. */
   const setLocal = useCallback((errors: Partial<Record<F, string | undefined>>): boolean => {
     const clean: Partial<Record<F, string>> = {};
     for (const key of Object.keys(errors) as F[]) {

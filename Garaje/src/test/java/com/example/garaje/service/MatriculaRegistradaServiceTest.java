@@ -26,8 +26,6 @@ class MatriculaRegistradaServiceTest {
         em.clear();
     }
 
-    // ---------- create ----------
-
     @Test
     void createNormalizaYPersiste() {
         MatriculaRegistrada m = service.create("  1234 abc ", 7L);
@@ -54,8 +52,6 @@ class MatriculaRegistradaServiceTest {
         assertThatThrownBy(() -> service.create("1234 ABC", null)).isInstanceOf(IllegalArgumentException.class);
         assertThat(repository.count()).isZero();
     }
-
-    // ---------- lecturas ----------
 
     @Test
     void findByIdDevuelveLaMatriculaOLanza404() {
@@ -95,8 +91,6 @@ class MatriculaRegistradaServiceTest {
         assertThatThrownBy(() -> service.findByProfesionalId(null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.countByProfesionalId(null)).isInstanceOf(IllegalArgumentException.class);
     }
-
-    // ---------- update ----------
 
     @Test
     void updateMismaMatriculaCambiandoProfesional() {
@@ -146,8 +140,6 @@ class MatriculaRegistradaServiceTest {
         assertThatThrownBy(() -> service.update(m.getId(), "1234 ABC", null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
-
-    // ---------- delete ----------
 
     @Test
     void deleteEliminaOLanza404() {

@@ -53,8 +53,6 @@ class CitaServiceTest {
         em.clear();
     }
 
-    // ---------- create ----------
-
     @Test
     void createConMedicoPersiste() {
         Cita c = service.create(medico.getId(), paciente1.getId(), F1);
@@ -96,8 +94,6 @@ class CitaServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class);
         assertThat(citaRepository.count()).isZero();
     }
-
-    // ---------- lecturas ----------
 
     @Test
     void findByIdDevuelveLaCitaOLanzaError() {
@@ -187,8 +183,6 @@ class CitaServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    // ---------- update ----------
-
     @Test
     void updateCambiaProfesionalPacienteYFecha() {
         Cita c = service.create(medico.getId(), paciente1.getId(), F1);
@@ -231,8 +225,6 @@ class CitaServiceTest {
         assertThat(leida.getPaciente().getId()).isEqualTo(paciente1.getId());
         assertThat(leida.getFecha()).isEqualTo(F1);
     }
-
-    // ---------- delete ----------
 
     @Test
     void deleteEliminaCitaManteniendoPacienteYProfesional() {

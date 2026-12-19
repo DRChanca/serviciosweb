@@ -6,7 +6,6 @@ import { canAccess, paths } from '../routes';
 import { sessionStore } from './sessionStore';
 import { useSession } from './useSession';
 
-/** Pantalla mientras se restaura la sesión guardada (no se montan rutas privadas antes). */
 export function SessionLoading() {
   return (
     <main className="auth" aria-busy="true">
@@ -26,7 +25,6 @@ function RedirectToLogin() {
   return <Navigate to={paths.login} replace />;
 }
 
-/** Rutas privadas: espera la restauración y, sin sesión, guarda el destino y va a /login. */
 export function RequireAuth({ children }: { children?: ReactNode }) {
   const { status } = useSession();
   if (status === 'restoring') return <SessionLoading />;
@@ -34,7 +32,6 @@ export function RequireAuth({ children }: { children?: ReactNode }) {
   return <>{children ?? <Outlet />}</>;
 }
 
-/** Rol incorrecto → /403 (decisión del encargo en lugar de redirigir al inicio). */
 export function RequireRole({ roles, children }: { roles: readonly Rol[]; children?: ReactNode }) {
   const { role } = useSession();
   if (!role || !roles.includes(role)) return <Navigate to={paths.forbidden} replace />;
@@ -44,10 +41,6 @@ export function RequireRole({ roles, children }: { roles: readonly Rol[]; childr
 export const MSG_NO_PACIENTE = 'Tu cuenta no tiene ficha de paciente. Contacta con la clínica';
 export const MSG_NO_PROFESIONAL = 'Tu cuenta no tiene ficha profesional. Contacta con la clínica';
 
-/**
- * Pantallas que dependen de la ficha propia (Mis citas, Mis tratamientos, Mis coches, Mis nóminas).
- * Si la cuenta no tiene ficha, muestra el aviso en lugar de la pantalla, también al entrar por URL.
- */
 export function RequireOwnProfile({ title, children }: { title: string; children?: ReactNode }) {
   const { profileStatus, role, reloadProfile } = useSession();
   if (profileStatus === 'ready') return <>{children ?? <Outlet />}</>;
@@ -69,7 +62,6 @@ export function RequireOwnProfile({ title, children }: { title: string; children
   );
 }
 
-/** /login y /registro: con sesión, vuelve al destino guardado si el rol lo permite o va a /inicio. */
 export function PublicOnly({ children }: { children?: ReactNode }) {
   const { status, role } = useSession();
   if (status === 'restoring') return <SessionLoading />;
@@ -88,7 +80,6 @@ function ClearReturnAndGo({ to }: { to: string }) {
   return <Navigate to={to} replace />;
 }
 
-/** «/»: inicio o login según la sesión. */
 export function RootRedirect() {
   const { status } = useSession();
   if (status === 'restoring') return <SessionLoading />;

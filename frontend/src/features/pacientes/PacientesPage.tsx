@@ -29,7 +29,6 @@ export function PacientesPage() {
   const query = useDebouncedValue(texto.trim(), 300);
   const [alta, setAlta] = useState(false);
 
-  // searchPacientes usa GET /paciente/buscar con texto y GET /paciente (caché) sin él.
   const { data, error, initialLoading, loading, reload } = useAsync(
     (signal) => searchPacientes(query, signal),
     [query],

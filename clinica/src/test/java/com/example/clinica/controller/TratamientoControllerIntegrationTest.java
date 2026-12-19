@@ -77,7 +77,7 @@ class TratamientoControllerIntegrationTest {
 
     @BeforeEach
     void cleanDb() {
-        // Orden hijas -> padres para respetar las FKs (JOINED: medicos/enfermeros referencian profesionales)
+        // Hijas antes que padres por las FKs.
         citaRepository.deleteAllInBatch();
         tratamientoRepository.deleteAllInBatch();
         nominaRepository.deleteAllInBatch();
@@ -106,8 +106,6 @@ class TratamientoControllerIntegrationTest {
         medicoSinPerfilToken = jwtService.generateToken(persistUser("medsinperfil", Rol.MEDICO));
         pacienteSinPerfilToken = jwtService.generateToken(persistUser("pacsinperfil", Rol.PACIENTE));
     }
-
-    // ---------- helpers ----------
 
     private Usuario persistUser(String username, Rol rol) {
         return usuarioRepository.save(new Usuario(username, passwordEncoder.encode(PASSWORD), rol));
@@ -173,8 +171,6 @@ class TratamientoControllerIntegrationTest {
         return body;
     }
 
-    // ---------- 401 sin token ----------
-
     @Test
     void todosLosEndpointsSinTokenDevuelven401() throws Exception {
         Tratamiento t = persistTratamiento("Fisio", paciente1, EstadoTratamiento.EN_CURSO);
@@ -199,8 +195,6 @@ class TratamientoControllerIntegrationTest {
     void tokenInvalidoDevuelve401() throws Exception {
         perform(auth(get(BASE), "no-es-un-jwt"), 401);
     }
-
-    // ---------- POST ----------
 
     @Test
     void postComoMedicoCreaConProfesionalDelJwtYEstadoPorDefecto() throws Exception {
@@ -287,8 +281,6 @@ class TratamientoControllerIntegrationTest {
         assertThat(tratamientoRepository.count()).isZero();
     }
 
-    // ---------- GET / ----------
-
     @Test
     void getAllComoPacienteSoloDevuelveLosSuyos() throws Exception {
         Tratamiento p1a = persistTratamiento("A", paciente1, EstadoTratamiento.EN_CURSO);
@@ -345,8 +337,6 @@ class TratamientoControllerIntegrationTest {
         }
     }
 
-    // ---------- GET /{id} ----------
-
     @Test
     void getByIdComoSanitarioDevuelveCualquiera() throws Exception {
         Tratamiento t = persistTratamiento("Fisio", paciente2, EstadoTratamiento.PARADO);
@@ -387,8 +377,6 @@ class TratamientoControllerIntegrationTest {
         perform(auth(get(BASE + "/abc"), medicoToken), 400);
     }
 
-    // ---------- GET /paciente/{id} ----------
-
     @Test
     void getByPacienteComoSanitarioConYSinEstado() throws Exception {
         Tratamiento a = persistTratamiento("A", paciente1, EstadoTratamiento.EN_CURSO);
@@ -428,8 +416,6 @@ class TratamientoControllerIntegrationTest {
         perform(auth(get(BASE + "/paciente/" + paciente1.getId()).param("estado", "XX"), medicoToken), 400);
     }
 
-    // ---------- GET /profesional/{id} ----------
-
     @Test
     void getByProfesionalComoSanitarioDevuelve200() throws Exception {
         Tratamiento a = persistTratamiento("A", paciente1, EstadoTratamiento.EN_CURSO);
@@ -450,8 +436,6 @@ class TratamientoControllerIntegrationTest {
         persistTratamiento("A", paciente1, EstadoTratamiento.EN_CURSO);
         perform(auth(get(BASE + "/profesional/" + medico.getId()), paciente1Token), 403);
     }
-
-    // ---------- PUT ----------
 
     @Test
     void putComoMedicoIndicandoProfesionalId() throws Exception {
@@ -550,8 +534,6 @@ class TratamientoControllerIntegrationTest {
 
         assertThat(tratamientoRepository.findById(t.getId()).orElseThrow().getNombre()).isEqualTo("Fisio");
     }
-
-    // ---------- DELETE ----------
 
     @Test
     void deleteComoMedicoYEnfermeroDevuelve204() throws Exception {

@@ -11,7 +11,6 @@ export interface CocheDialogProps {
   open: boolean;
   onClose: () => void;
   onSaved: () => void;
-  /** Tras un 409 el cupo o la lista pueden haber cambiado: se recargan. */
   onConflict: () => void;
 }
 

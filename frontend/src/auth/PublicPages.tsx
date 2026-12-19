@@ -29,7 +29,6 @@ function WithShellIfAuthenticated({ authed, anonymous }: { authed: ReactNode; an
   return <AppLayout>{authed}</AppLayout>;
 }
 
-/** Ruta comodín: 404 dentro del shell con sesión, o tarjeta de acceso sin ella. */
 export function NotFoundRoute() {
   return (
     <WithShellIfAuthenticated
@@ -39,7 +38,6 @@ export function NotFoundRoute() {
   );
 }
 
-/** /403 accesible para todos. */
 export function ForbiddenRoute() {
   return (
     <WithShellIfAuthenticated

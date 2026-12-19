@@ -27,7 +27,6 @@ const ESTADO_OPTIONS = ESTADOS_TRATAMIENTO.map((e) => ({ value: e, label: ESTADO
 
 export interface TratamientoDialogProps {
   open: boolean;
-  /** Sin tratamiento: alta (POST). Con tratamiento: edición (PUT completo). */
   tratamiento?: TratamientoResponse;
   onClose: () => void;
   onSaved: (tratamiento: TratamientoResponse) => void;
@@ -68,7 +67,6 @@ export function TratamientoDialog({ open, tratamiento, onClose, onSaved }: Trata
     try {
       let saved: TratamientoResponse;
       if (tratamiento) {
-        // PUT completo: sin profesionalId el backend reasigna el tratamiento a quien edita.
         const body: UpdateTratamientoRequest = {
           nombre: nombre.trim(),
           pacienteId: Number(pacienteId),

@@ -3,7 +3,6 @@ import { useFieldControl } from './FormField';
 import type { BaseInputProps } from './TextInput';
 
 export interface DateTimeInputProps extends Omit<BaseInputProps, 'min' | 'max'> {
-  /** Formato del input: `yyyy-MM-ddTHH:mm`. Convierte con toDateTimeInput / fromDateTimeInput. */
   value: string;
   onChange: (value: string) => void;
   min?: string;
@@ -25,7 +24,6 @@ export function DateTimeInput({ value, onChange, className, id, ...rest }: DateT
 }
 
 export interface DateInputProps extends Omit<BaseInputProps, 'min' | 'max'> {
-  /** `yyyy-MM-dd`. */
   value: string;
   onChange: (value: string) => void;
   min?: string;

@@ -62,8 +62,6 @@ class ProfesionalServiceTest {
                 .getSingleResult()).longValue();
     }
 
-    // ---------- createMedico ----------
-
     @Test
     void createMedicoSinUsuarioRecortaYPreservaMayusculas() {
         Medico m = service.createMedico("  Dr. Martín Ruiz  ", "  COL-28/abc  ", null);
@@ -137,8 +135,6 @@ class ProfesionalServiceTest {
         assertThat(profesionalRepository.count()).isEqualTo(1);
     }
 
-    // ---------- createEnfermero ----------
-
     @Test
     void createEnfermeroSinUsuarioRecorta() {
         Enfermero e = service.createEnfermero("  Enf. Sara Gil  ", null);
@@ -198,8 +194,6 @@ class ProfesionalServiceTest {
                 .isInstanceOf(DuplicateResourceException.class);
         assertThat(profesionalRepository.count()).isEqualTo(1);
     }
-
-    // ---------- lecturas ----------
 
     @Test
     void findByIdDevuelveEntidadDesproxificada() {
@@ -277,8 +271,6 @@ class ProfesionalServiceTest {
         assertThatThrownBy(() -> service.findByNombre(null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.findByNombre("  ")).isInstanceOf(IllegalArgumentException.class);
     }
-
-    // ---------- updateMedico ----------
 
     @Test
     void updateMedicoManteniendoNumeroYUsuarioPropios() {
@@ -385,8 +377,6 @@ class ProfesionalServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    // ---------- updateEnfermero ----------
-
     @Test
     void updateEnfermeroManteniendoUsuarioPropio() {
         Usuario u = usuario("sara", Rol.ENFERMERO);
@@ -461,8 +451,6 @@ class ProfesionalServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    // ---------- update polimórfico ----------
-
     @Test
     void updatePolimorficoSobreMedico() {
         Usuario u = usuario("martin", Rol.MEDICO);
@@ -531,8 +519,6 @@ class ProfesionalServiceTest {
         assertThatThrownBy(() -> service.update(9999L, "X", null, null)).isInstanceOf(ResourceNotFoundException.class);
     }
 
-    // ---------- delete ----------
-
     @Test
     void deleteMedicoBorraTablasHerenciaYConservaUsuario() {
         Usuario u = usuario("martin", Rol.MEDICO);
@@ -572,8 +558,6 @@ class ProfesionalServiceTest {
         assertThatThrownBy(() -> service.delete(9999L)).isInstanceOf(ResourceNotFoundException.class);
         assertThatThrownBy(() -> service.delete(null)).isInstanceOf(IllegalArgumentException.class);
     }
-
-    // ---------- coches: anadirCoche ----------
 
     @Test
     void anadirCocheMedicoSinCochesNormalizaYRegistra() {
@@ -663,8 +647,6 @@ class ProfesionalServiceTest {
                 .hasMessage("Ya existe la matrícula 1234ABC");
     }
 
-    // ---------- coches: eliminarCoche ----------
-
     @Test
     void eliminarCocheEncuentraIgnorandoMayusculasYEspacios() {
         Medico m = service.createMedico("Dr. A", "COL-1", null);
@@ -712,8 +694,6 @@ class ProfesionalServiceTest {
         assertThatThrownBy(() -> service.eliminarCoche(m.getId(), " ")).isInstanceOf(IllegalArgumentException.class);
         verifyNoInteractions(parkingClient);
     }
-
-    // ---------- coches: consultas ----------
 
     @Test
     void obtenerCochesDevuelveListaDeParking() {

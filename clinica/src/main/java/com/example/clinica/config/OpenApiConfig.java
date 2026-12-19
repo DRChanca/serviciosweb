@@ -12,10 +12,6 @@ import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Swagger UI: http://localhost:8081/docs/clinica/swagger-ui.html (en Docker: http://servidor:8080/docs/clinica/swagger-ui.html)
- * Para probar endpoints protegidos: POST /clinica/auth/login, copiar el token y pulsar "Authorize".
- */
 @Configuration
 public class OpenApiConfig {
 

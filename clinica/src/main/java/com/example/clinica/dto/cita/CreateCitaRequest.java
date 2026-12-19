@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
 
-/** Alta de cita: el {@code pacienteId} se obtiene siempre del JWT del paciente autenticado. */
 public record CreateCitaRequest(
         @NotNull(message = "El profesionalId es obligatorio")
         Long profesionalId,

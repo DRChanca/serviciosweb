@@ -1,10 +1,6 @@
 name: Desplegar
 
-# Las imagenes se construyen en las maquinas de GitHub y se suben a ghcr.io. El worker propio,
-# que es pequeno, solo las descarga y las arranca.
-#
-# Solo en push a main o a mano. Nunca en pull_request: el repo es publico y el runner es propio,
-# asi que un PR de un fork no debe poder ejecutar codigo en la maquina.
+# Nunca en pull_request: el repo es publico y el runner es propio.
 on:
   push:
     branches: [main]
@@ -67,7 +63,6 @@ jobs:
 
   deploy:
     needs: build
-    # Tambien corre cuando build se ha saltado (solo_comprobar), pero no si ha fallado.
     if: ${{ always() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 30
@@ -75,9 +70,8 @@ jobs:
       contents: read
       packages: read
     env:
-      # Secretos: fuera del workspace para que el checkout no los borre. Se crean solos la primera vez.
+      # Fuera del workspace para que el checkout no lo borre.
       ENV_FILE: ${{ github.workspace }}/../../serviciosweb.env
-      # Puertos: se cambian con variables del repositorio (Settings > Secrets and variables > Actions > Variables).
       WEB_PORT: ${{ vars.WEB_PORT || '80' }}
       GATEWAY_PORT: ${{ vars.GATEWAY_PORT || '8080' }}
       MCP_PORT: ${{ vars.MCP_PORT || '8083' }}
@@ -99,7 +93,6 @@ jobs:
           command -v curl >/dev/null && ok "curl" || mal "curl"
           command -v openssl >/dev/null && ok "openssl" || mal "openssl"
 
-          # Si ya hay un despliegue, sus imagenes ya ocupan sitio: hace falta menos disco libre.
           if docker image inspect "ghcr.io/${GITHUB_REPOSITORY,,}-clinica:latest" >/dev/null 2>&1; then minimo_mb=800; else minimo_mb=1800; fi
           libre_mb=$(df -BM --output=avail "$GITHUB_WORKSPACE" | tail -1 | tr -dc '0-9')
           [ "$libre_mb" -ge "$minimo_mb" ] && ok "disco libre: ${libre_mb} MB" \
@@ -171,7 +164,7 @@ jobs:
           web="http://localhost:${WEB_PORT}"
           gateway="http://localhost:${GATEWAY_PORT}"
           for i in $(seq 1 72); do
-            # 400 = la peticion llego a la clinica pasando por Nginx y la gateway.
+            # 400 = la peticion ha llegado a la clinica.
             codigo=$(curl -s -o /dev/null -w '%{http_code}' -m 5 -X POST "$web/api/v1/clinica/auth/login" \
               -H 'Content-Type: application/json' -d '{}' || true)
             [ "$codigo" = "400" ] && break
@@ -195,7 +188,6 @@ jobs:
           docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}' || true
           free -m || true
 
-      # Los logs de Actions son publicos en un repo publico: solo se vuelcan si algo falla.
       - name: Logs si falla
         if: ${{ failure() && !inputs.solo_comprobar }}
         run: docker compose --env-file "$ENV_FILE" logs --tail 60 --no-color || true

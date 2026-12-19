@@ -60,7 +60,7 @@ class PacienteControllerIntegrationTest {
 
     @BeforeEach
     void cleanDb() {
-        // Orden hijas -> padres para respetar las FKs
+        // Hijas antes que padres por las FKs.
         citaRepository.deleteAllInBatch();
         tratamientoRepository.deleteAllInBatch();
         nominaRepository.deleteAllInBatch();
@@ -70,8 +70,6 @@ class PacienteControllerIntegrationTest {
         profesionalRepository.deleteAllInBatch();
         usuarioRepository.deleteAllInBatch();
     }
-
-    // ---------- helpers ----------
 
     private Usuario persistUser(String username, Rol rol) {
         return usuarioRepository.save(new Usuario(username, passwordEncoder.encode(PASSWORD), rol));
@@ -119,8 +117,6 @@ class PacienteControllerIntegrationTest {
                 .as("campo '%s' debe ser null o no existir", field).isTrue();
     }
 
-    // ---------- 401 ----------
-
     @Test
     void sinTokenTodosLosEndpointsDevuelven401() throws Exception {
         Paciente p = persistPaciente("Sin Token", null);
@@ -150,8 +146,6 @@ class PacienteControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value(401));
     }
 
-    // ---------- CRUD sanitarios ----------
-
     @Test
     void crudCompletoConMedico() throws Exception {
         crudCompleto(tokenFor("drcrud", Rol.MEDICO));
@@ -165,7 +159,6 @@ class PacienteControllerIntegrationTest {
     private void crudCompleto(String token) throws Exception {
         Usuario cuenta = persistUser("ana", Rol.PACIENTE);
 
-        // POST con usuarioId
         JsonNode creado = json(perform(withJson(post(BASE), body("  Ana García  ", cuenta.getId())), token, 201));
         assertThat(creado.properties()).extracting(Map.Entry::getKey)
                 .containsExactly("id", "nombre", "usuarioId");
@@ -174,20 +167,17 @@ class PacienteControllerIntegrationTest {
         assertThat(creado.get("usuarioId").asLong()).isEqualTo(cuenta.getId());
         assertThat(pacienteRepository.findByUsuarioId(cuenta.getId()).orElseThrow().getId()).isEqualTo(anaId);
 
-        // POST sin usuarioId
         JsonNode sinCuenta = json(perform(withJson(post(BASE), body("Luis Pérez", null)), token, 201));
         long luisId = sinCuenta.get("id").asLong();
         assertThat(sinCuenta.get("nombre").asString()).isEqualTo("Luis Pérez");
         assertNullField(sinCuenta, "usuarioId");
         assertThat(pacienteRepository.count()).isEqualTo(2);
 
-        // GET /
         JsonNode todos = json(perform(get(BASE), token, 200));
         assertThat(todos.isArray()).isTrue();
         assertThat(todos.size()).isEqualTo(2);
         assertThat(todos.findValuesAsString("nombre")).containsExactlyInAnyOrder("Ana García", "Luis Pérez");
 
-        // GET /buscar
         JsonNode encontrados = json(perform(get(BASE + "/buscar").param("nombre", "GARC"), token, 200));
         assertThat(encontrados.size()).isEqualTo(1);
         assertThat(encontrados.get(0).get("id").asLong()).isEqualTo(anaId);
@@ -196,36 +186,29 @@ class PacienteControllerIntegrationTest {
         assertThat(vacio.isArray()).isTrue();
         assertThat(vacio.size()).isZero();
 
-        // GET /{id}
         mockMvc.perform(get(BASE + "/" + anaId).header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value((int) anaId))
                 .andExpect(jsonPath("$.nombre").value("Ana García"))
                 .andExpect(jsonPath("$.usuarioId").value(cuenta.getId().intValue()));
 
-        // PUT /{id}: cambia nombre y desvincula la cuenta
         JsonNode actualizado = json(perform(withJson(put(BASE + "/" + anaId), body(" Ana G. López ", null)), token, 200));
         assertThat(actualizado.get("id").asLong()).isEqualTo(anaId);
         assertThat(actualizado.get("nombre").asString()).isEqualTo("Ana G. López");
         assertNullField(actualizado, "usuarioId");
         assertThat(pacienteRepository.existsByUsuarioId(cuenta.getId())).isFalse();
 
-        // PUT /{id}: vincula la cuenta a Luis
         JsonNode vinculado = json(perform(withJson(put(BASE + "/" + luisId), body("Luis Pérez", cuenta.getId())), token, 200));
         assertThat(vinculado.get("usuarioId").asLong()).isEqualTo(cuenta.getId());
         assertThat(pacienteRepository.findByUsuarioId(cuenta.getId()).orElseThrow().getId()).isEqualTo(luisId);
 
-        // DELETE /{id}
         MvcResult borrado = perform(delete(BASE + "/" + anaId), token, 204);
         assertThat(borrado.getResponse().getContentAsString()).isEmpty();
         assertThat(pacienteRepository.existsById(anaId)).isFalse();
         assertThat(pacienteRepository.count()).isEqualTo(1);
         perform(get(BASE + "/" + anaId), token, 404);
-        // la cuenta de usuario no se borra con el paciente
         assertThat(usuarioRepository.existsById(cuenta.getId())).isTrue();
     }
-
-    // ---------- /me ----------
 
     @Test
     void mePacienteDevuelveSuPerfil() throws Exception {
@@ -259,8 +242,6 @@ class PacienteControllerIntegrationTest {
                     .andExpect(jsonPath("$.status").value(403));
         }
     }
-
-    // ---------- GET /{id} como PACIENTE ----------
 
     @Test
     void pacienteOwnerPuedeVerSuPerfilPorId() throws Exception {
@@ -298,8 +279,6 @@ class PacienteControllerIntegrationTest {
         perform(get(BASE + "/" + otro.getId()), token, 403);
     }
 
-    // ---------- PACIENTE bloqueado ----------
-
     @Test
     void pacienteNoPuedeListarBuscarCrearActualizarNiBorrar() throws Exception {
         Usuario cuenta = persistUser("bloqueado", Rol.PACIENTE);
@@ -325,8 +304,6 @@ class PacienteControllerIntegrationTest {
         Paciente intacto = pacienteRepository.findById(propio.getId()).orElseThrow();
         assertThat(intacto.getNombre()).isEqualTo("Bloqueado");
     }
-
-    // ---------- 400 ----------
 
     @Test
     void crearOActualizarConNombreVacioONuloDevuelve400() throws Exception {
@@ -404,8 +381,6 @@ class PacienteControllerIntegrationTest {
         assertThat(pacienteRepository.findById(existente.getId()).orElseThrow().getNombre()).isEqualTo("Existente");
     }
 
-    // ---------- 404 ----------
-
     @Test
     void idInexistenteDevuelve404ParaSanitarios() throws Exception {
         for (String token : List.of(tokenFor("dr404", Rol.MEDICO), tokenFor("enf404", Rol.ENFERMERO))) {
@@ -436,8 +411,6 @@ class PacienteControllerIntegrationTest {
         assertThat(pacienteRepository.count()).isEqualTo(1);
     }
 
-    // ---------- 409 ----------
-
     @Test
     void usuarioIdYaVinculadoDevuelve409() throws Exception {
         String token = tokenFor("dr409", Rol.MEDICO);
@@ -457,7 +430,6 @@ class PacienteControllerIntegrationTest {
         assertThat(pacienteRepository.findByUsuarioId(cuenta.getId()).orElseThrow().getId())
                 .isEqualTo(titular.getId());
 
-        // Re-vincular la misma cuenta al mismo paciente no es conflicto
         perform(withJson(put(BASE + "/" + titular.getId()), body("Titular Renombrado", cuenta.getId())), token, 200);
     }
 }

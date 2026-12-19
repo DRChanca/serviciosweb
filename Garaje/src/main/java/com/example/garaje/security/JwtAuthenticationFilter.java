@@ -18,10 +18,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
-/**
- * Autenticación JWT 100% stateless sin consultar otra base de datos.
- * No es un {@code @Component} para evitar doble registro como filtro de servlet.
- */
+// Sin @Component: Spring lo registraría dos veces como filtro.
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);

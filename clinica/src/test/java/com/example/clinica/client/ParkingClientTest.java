@@ -52,8 +52,6 @@ class ParkingClientTest {
                 """.formatted(status, error, message);
     }
 
-    // ---------- métodos ----------
-
     @Test
     void registrarMatriculaHacePostConBodyYCabecera() {
         server.expect(requestTo(BASE + "/parking/matricula"))
@@ -187,8 +185,6 @@ class ParkingClientTest {
         assertThat(client.obtenerCochesDentroPorProfesional(7L)).isEmpty();
         server.verify();
     }
-
-    // ---------- traducción de errores ----------
 
     @Test
     void error400ConApiErrorLanzaIllegalArgumentConMensajeRemoto() {

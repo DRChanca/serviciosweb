@@ -192,8 +192,7 @@ public class CitaTools {
         return "Cita " + citaId + " cancelada.";
     }
 
-    // El PUT exige profesionalId y fecha siempre, y pacienteId cuando actualiza un MEDICO/ENFERMERO,
-    // asi que se parte de la cita actual y se sobrescribe solo lo indicado.
+    // El PUT exige profesionalId y fecha siempre, y pacienteId si actualiza un MEDICO/ENFERMERO.
     private Cita actualizar(Long citaId, Long profesionalId, Long pacienteId, LocalDateTime fecha,
                             McpTransportContext context) {
         Cita actual = obtenerCita(citaId, context);

@@ -49,11 +49,6 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
-    /**
-     * Registra un usuario con el rol elegido y, en la misma transacción, crea su {@link Paciente},
-     * {@link Medico} (con {@code numeroRegistro}) o {@link Enfermero} vinculado
-     * (con {@code nombre}, o el {@code username} si no se indicó).
-     */
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         String username = Usuario.normalizeUsername(request.username());
@@ -79,7 +74,6 @@ public class AuthService {
         return toAuthResponse(usuario);
     }
 
-    /** Valida {@code numeroRegistro} según el rol antes de persistir nada; devuelve el valor recortado o {@code null}. */
     private static String resolveNumeroRegistro(RegisterRequest request) {
         boolean informado = request.numeroRegistro() != null && !request.numeroRegistro().isBlank();
         if (request.rol() == Rol.MEDICO) {

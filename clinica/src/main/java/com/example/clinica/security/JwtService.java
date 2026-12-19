@@ -12,10 +12,6 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
-/**
- * Emisión y validación de JWT HS256 stateless. Cualquier microservicio que comparta
- * {@code JWT_SECRET} e {@code issuer} puede validar el token localmente.
- */
 @Service
 public class JwtService {
 
@@ -61,11 +57,6 @@ public class JwtService {
                 .compact();
     }
 
-    /**
-     * Verifica firma, expiración e issuer.
-     *
-     * @throws JwtException si el token no es válido
-     */
     public JwtPrincipal parseAndValidate(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(key)

@@ -10,10 +10,6 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
-/**
- * Matrícula dada de alta por un profesional de la clínica para poder usar el garaje.
- * El profesional se referencia solo por su id (vive en otro servicio).
- */
 @Entity
 @Table(name = "matriculas_registradas",
         indexes = @Index(name = "idx_matriculas_profesional", columnList = "profesional_id"))
@@ -37,7 +33,6 @@ public class MatriculaRegistrada {
         this.profesionalId = profesionalId;
     }
 
-    /** Normaliza una matrícula (recorta espacios y pasa a mayúsculas); {@code null} se devuelve tal cual. */
     public static String normalizeMatricula(String matricula) {
         return DomainValidation.normalizeMatricula(matricula);
     }

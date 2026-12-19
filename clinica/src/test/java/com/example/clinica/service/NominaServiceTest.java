@@ -42,8 +42,6 @@ class NominaServiceTest {
         em.clear();
     }
 
-    // ---------- create ----------
-
     @Test
     void createParaMedicoPersiste() {
         Nomina n = service.create(new BigDecimal("3000.00"), medicoId);
@@ -88,8 +86,6 @@ class NominaServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class);
         assertThat(nominaRepository.count()).isZero();
     }
-
-    // ---------- lecturas ----------
 
     @Test
     void findByIdDevuelveLaNominaOLanzaError() {
@@ -137,8 +133,6 @@ class NominaServiceTest {
 
         assertThat(service.findByProfesionalId(enfermeroId)).isEmpty();
     }
-
-    // ---------- update ----------
 
     @Test
     void updateCambiaImporte() {
@@ -194,8 +188,6 @@ class NominaServiceTest {
         assertThat(leida.getDineroAlMes()).isEqualByComparingTo("3000.00");
         assertThat(leida.getProfesional().getId()).isEqualTo(medicoId);
     }
-
-    // ---------- delete ----------
 
     @Test
     void deleteEliminaNominaPeroNoProfesional() {

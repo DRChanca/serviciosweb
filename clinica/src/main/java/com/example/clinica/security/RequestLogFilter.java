@@ -16,10 +16,7 @@ import java.io.IOException;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/**
- * Envía al servicio de logs quién hizo cada petición y con qué resultado. Va dentro de la cadena de
- * Spring Security (no es un {@code @Component}) porque fuera de ella el usuario autenticado ya se ha borrado.
- */
+// Va dentro de la cadena de Spring Security (no es @Component): fuera ya no hay usuario autenticado.
 public class RequestLogFilter extends OncePerRequestFilter {
 
     public static final String CORRELATION_HEADER = "X-Correlation-Id";

@@ -47,7 +47,6 @@ class JwtServiceTest {
     void generaTokenConClaimsEsperados() {
         String token = jwtService.generateToken(usuario);
 
-        // Validación independiente, como haría otro microservicio (p.ej. Garaje) con la clave compartida
         Claims claims = Jwts.parser()
                 .verifyWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)))
                 .build().parseSignedClaims(token).getPayload();

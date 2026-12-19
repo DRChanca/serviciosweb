@@ -10,7 +10,6 @@ interface FieldContextValue {
 
 const FieldContext = createContext<FieldContextValue | null>(null);
 
-/** Props ARIA que los controles toman del FormField que los envuelve. */
 export function useFieldControl(explicitId?: string) {
   const field = useContext(FieldContext);
   return {
@@ -23,22 +22,15 @@ export function useFieldControl(explicitId?: string) {
 
 export interface FormFieldProps {
   label: ReactNode;
-  /** Id del control. Si falta se genera uno. */
   id?: string;
   hint?: ReactNode;
   error?: string;
   required?: boolean;
-  /** Añade «(opcional)» a la etiqueta. */
   optional?: boolean;
   className?: string;
-  /** Un único control: TextInput, Select, DateTimeInput, DateInput, SearchInput o Textarea. */
   children: ReactNode;
 }
 
-/**
- * Etiqueta + control + ayuda + error. El control recibe id, aria-invalid y aria-describedby
- * automáticamente si es uno de los controles de este módulo.
- */
 export function FormField({ label, id, hint, error, required = false, optional, className, children }: FormFieldProps) {
   const generated = useId();
   const controlId = id ?? `f${generated}`;

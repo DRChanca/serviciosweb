@@ -3,7 +3,6 @@ import type { AuthResponse, UserProfileResponse } from '../api/types';
 export interface StoredSession {
   accessToken: string;
   user: UserProfileResponse;
-  /** Epoch ms absoluto: momento del login + expiresIn × 1000. */
   expiresAt: number;
 }
 
@@ -14,9 +13,7 @@ export interface SessionState {
   session: StoredSession | null;
   notice: SessionNotice | null;
   returnTo: string | null;
-  /** Cambia en cada login o cierre; sirve para invalidar cachés ligadas a la sesión. */
   generation: number;
-  /** Motivo del último cierre. Tras «logout» no se guarda destino al redirigir al login. */
   lastClear: ClearReason | null;
 }
 
@@ -70,7 +67,6 @@ function persist(session: StoredSession | null, returnTo: string | null) {
   else s.removeItem(RETURN_KEY);
 }
 
-/** Ruta interna de la SPA a la que es seguro volver tras el login. */
 export function isSafeReturnPath(path: string | null | undefined): path is string {
   if (!path || !path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return false;
   const pathname = path.split(/[?#]/)[0];
@@ -89,7 +85,6 @@ export const sessionStore = {
     return state.session?.accessToken ?? null;
   },
 
-  /** Se aborta al cerrar la sesión: el cliente HTTP la enlaza a todas las peticiones autenticadas. */
   getSignal(): AbortSignal {
     return abortController.signal;
   },
@@ -111,10 +106,6 @@ export const sessionStore = {
     emit({ session });
   },
 
-  /**
-   * Cierra la sesión una sola vez. En caducidad conserva la ruta actual para volver tras el login;
-   * en salida voluntaria también limpia el destino.
-   */
   clear(reason: ClearReason, currentPath?: string) {
     if (!state.session) {
       if (reason === 'logout' && state.returnTo) {
@@ -147,7 +138,6 @@ export const sessionStore = {
     emit({ returnTo });
   },
 
-  /** Devuelve y olvida el destino guardado. */
   takeReturnTo(): string | null {
     const value = state.returnTo;
     if (value) {
@@ -161,7 +151,6 @@ export const sessionStore = {
     if (state.notice) emit({ notice: null });
   },
 
-  /** Solo para pruebas. */
   reset() {
     abortController.abort();
     abortController = new AbortController();

@@ -5,11 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/**
- * Alta pública. El usuario elige su rol ({@code PACIENTE}, {@code MEDICO} o {@code ENFERMERO}).
- * {@code nombre} es opcional: si falta se usa el {@code username} para el Paciente/Médico/Enfermero asociado.
- * {@code numeroRegistro} es obligatorio para {@code MEDICO} y no se admite para los demás roles.
- */
 public record RegisterRequest(
         @NotBlank(message = "El username es obligatorio")
         @Size(max = 100, message = "El username no puede superar 100 caracteres")

@@ -6,7 +6,6 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
-/** Médico de la clínica: profesional con número de registro único. Puede tener hasta {@value #MAX_COCHES} coches. */
 @Entity
 @Table(name = "medicos")
 public class Medico extends Profesional {

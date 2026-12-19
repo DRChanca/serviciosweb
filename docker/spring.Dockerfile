@@ -1,6 +1,4 @@
 # syntax=docker/dockerfile:1
-# Dockerfile comun de los servicios Spring Boot. El contexto de build es la carpeta del servicio
-# (clinica, Garaje, logs, api-gateway o mcp); docker-compose.yml lo indica en cada "build".
 
 FROM eclipse-temurin:27-jdk AS build
 WORKDIR /app

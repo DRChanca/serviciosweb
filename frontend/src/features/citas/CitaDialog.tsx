@@ -13,11 +13,8 @@ const LABELS: Record<Field, string> = { profesionalId: 'Profesional', pacienteId
 
 export interface CitaDialogProps {
   open: boolean;
-  /** Sin cita: pedir cita (POST, solo paciente). Con cita (cargada por GET /cita/{id}): edición (PUT). */
   cita?: CitaResponse;
-  /** El personal edita también el paciente (obligatorio en su PUT). */
   staff?: boolean;
-  /** Profesional preseleccionado al pedir cita. */
   profesionalId?: number;
   onClose: () => void;
   onSaved: (cita: CitaResponse) => void;
@@ -55,7 +52,6 @@ export function CitaDialog({ open, cita, staff = false, profesionalId, onClose, 
     try {
       let saved: CitaResponse;
       if (cita) {
-        // PUT completo: el paciente no envía pacienteId (el backend lo ignora); el personal sí, obligatorio.
         const body: UpdateCitaRequest = { profesionalId: Number(profesional), fecha: fechaValue };
         if (staff) body.pacienteId = Number(paciente);
         saved = await api.put<CitaResponse>(`/cita/${cita.id}`, body);
@@ -66,7 +62,6 @@ export function CitaDialog({ open, cita, staff = false, profesionalId, onClose, 
       toast.success(cita ? 'Cambios guardados' : 'Cita creada');
       onSaved(saved);
     } catch (error) {
-      // Un 404 puede deberse a un profesional o paciente borrado: refresca los selectores.
       if (isNotFound(error)) dir.reload();
       form.fromApiError(error);
     } finally {

@@ -36,7 +36,6 @@ class EstanciaServiceTest {
     private MutableClock clock;
     private EstanciaService service;
 
-    /** Reloj manipulable para avanzar el tiempo de forma determinista. */
     private static final class MutableClock extends Clock {
         private Instant instant;
 
@@ -82,8 +81,6 @@ class EstanciaServiceTest {
     private void registrar(String matricula, Long profesionalId) {
         matriculaRepository.saveAndFlush(new MatriculaRegistrada(matricula, profesionalId));
     }
-
-    // ---------- create ----------
 
     @Test
     void createSinHoraUsaElRelojYNormaliza() {
@@ -152,13 +149,10 @@ class EstanciaServiceTest {
         assertThatThrownBy(() -> service.create("1234 ABC", BASE, BASE.minusMinutes(1)))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("La hora de salida no puede ser anterior a la hora de llegada");
-        // Salida anterior a la llegada automática (reloj)
         assertThatThrownBy(() -> service.create("1234 ABC", null, BASE.minusMinutes(1)))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(estanciaRepository.count()).isZero();
     }
-
-    // ---------- lecturas ----------
 
     @Test
     void findByIdYFindAll() {
@@ -171,8 +165,6 @@ class EstanciaServiceTest {
         assertThatThrownBy(() -> service.findById(9999L)).isInstanceOf(ResourceNotFoundException.class);
         assertThat(service.findAll()).extracting(Estancia::getId).containsExactlyInAnyOrder(a.getId(), b.getId());
     }
-
-    // ---------- update ----------
 
     @Test
     void updateCierraLaEstancia() {
@@ -248,13 +240,10 @@ class EstanciaServiceTest {
 
         assertThatThrownBy(() -> service.update(a.getId(), "2222 bbb", BASE, null))
                 .isInstanceOf(DuplicateResourceException.class);
-        // Cerrándola sí se permite
         service.update(a.getId(), "2222 BBB", BASE, BASE.plusHours(1));
         clear();
         assertThat(estanciaRepository.findById(a.getId()).orElseThrow().getMatricula()).isEqualTo("2222 BBB");
     }
-
-    // ---------- delete ----------
 
     @Test
     void deleteEliminaOLanza404() {
@@ -267,8 +256,6 @@ class EstanciaServiceTest {
         assertThat(estanciaRepository.existsById(e.getId())).isFalse();
         assertThatThrownBy(() -> service.delete(e.getId())).isInstanceOf(ResourceNotFoundException.class);
     }
-
-    // ---------- coches dentro ----------
 
     @Test
     void obtenerCochesDentroGlobalOrdenadoPorLlegada() {
@@ -286,10 +273,8 @@ class EstanciaServiceTest {
 
     @Test
     void obtenerCochesDentroDeUnProfesional() {
-        // Médico 1 con dos coches: uno dentro y otro fuera
         registrar("1111 AAA", 1L);
         registrar("2222 BBB", 1L);
-        // Médico 2 con un coche dentro
         registrar("3333 CCC", 2L);
         Estancia dentro = service.create("1111 AAA");
         service.create("2222 BBB", BASE.minusHours(5), BASE.minusHours(1));
@@ -314,8 +299,6 @@ class EstanciaServiceTest {
                 .extracting(Estancia::getId)
                 .containsExactly(pronto.getId(), tarde.getId());
     }
-
-    // ---------- sale ----------
 
     @Test
     void saleFijaLaHoraDeSalidaSinDistinguirMayusculasNiEspacios() {
@@ -385,8 +368,6 @@ class EstanciaServiceTest {
         assertThat(segunda.getHoraLlegada()).isEqualTo(BASE.plusHours(2));
         assertThat(service.obtenerCochesDentro()).extracting(Estancia::getId).containsExactly(segunda.getId());
     }
-
-    // ---------- historial ----------
 
     @Test
     void historialDeUnProfesionalOrdenadoDescendente() {

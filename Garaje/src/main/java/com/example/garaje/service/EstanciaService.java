@@ -42,9 +42,6 @@ public class EstanciaService {
         this.clock = clock;
     }
 
-    // ---------- CRUD ----------
-
-    /** Registra la entrada de un coche ahora mismo. */
     @Transactional
     public Estancia create(String matricula) {
         return create(matricula, null, null);
@@ -107,8 +104,6 @@ public class EstanciaService {
         estanciaRepository.flush();
     }
 
-    // ---------- Dominio ----------
-
     public List<Estancia> obtenerCochesDentro() {
         return estanciaRepository.findByHoraSalidaIsNullOrderByHoraLlegadaAsc();
     }
@@ -121,10 +116,7 @@ public class EstanciaService {
         return estanciaRepository.findByMatriculaInAndHoraSalidaIsNullOrderByHoraLlegadaAsc(matriculas);
     }
 
-    /**
-     * Registra la salida del coche. No exige que la matrícula siga registrada: un coche que
-     * entró puede salir aunque después se haya modificado o borrado su matrícula.
-     */
+    // No exige matrícula registrada: un coche que entró debe poder salir aunque se haya borrado.
     @Transactional
     public Estancia sale(String matricula) {
         String norm = requireMatricula(matricula);

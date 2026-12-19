@@ -9,7 +9,6 @@ export interface NavItemProps {
   active: boolean;
 }
 
-/** Enlace del menú lateral. aria-current=page solo en el activo (también en sus detalles). */
 export function NavItem({ to, label, icon, active }: NavItemProps) {
   return (
     <Link className="nav-item" to={to} aria-current={active ? 'page' : undefined}>
@@ -19,7 +18,6 @@ export function NavItem({ to, label, icon, active }: NavItemProps) {
   );
 }
 
-/** ¿Está `pathname` en la sección `to` (ella misma o un detalle suyo)? */
 export function isSectionActive(pathname: string, to: string): boolean {
   return pathname === to || pathname.startsWith(`${to}/`);
 }

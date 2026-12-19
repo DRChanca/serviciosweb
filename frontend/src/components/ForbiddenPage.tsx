@@ -4,7 +4,6 @@ import { paths } from '../routes';
 import { Card } from './Card';
 import { PageHeader } from './PageHeader';
 
-/** 403 · rol incorrecto. Se muestra dentro del AppShell. */
 export function ForbiddenPage() {
   return (
     <>

@@ -17,7 +17,6 @@ const PATHS: Record<NavIcon | 'plus' | 'back' | 'search' | 'close', string> = {
 
 export type IconName = keyof typeof PATHS;
 
-/** Icono de trazo 20 px, siempre decorativo. */
 export function Icon({ name, className }: { name: IconName; className?: string }) {
   return (
     <svg aria-hidden="true" focusable="false" className={className ? `icon ${className}` : 'icon'} viewBox="0 0 24 24">
@@ -28,7 +27,6 @@ export function Icon({ name, className }: { name: IconName; className?: string }
 
 const LEAF = 'M11 1H21V6Q21 14 11 14Z';
 
-/** Marca de Clínica: cuatro hojas que forman una cruz en negativo. */
 export function BrandMark() {
   return (
     <svg aria-hidden="true" focusable="false" className="mark" viewBox="0 0 32 32" fill="currentColor">

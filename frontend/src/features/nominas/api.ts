@@ -16,7 +16,6 @@ export const deleteNomina = (id: number) => api.delete(`/nomina/${id}`);
 
 export const MSG_IMPORTE = 'Introduce un importe entre 0 y 99.999.999,99 € con hasta dos decimales';
 
-/** Acepta coma o punto como separador decimal. Devuelve null si no es un importe válido. */
 export function parseImporte(value: string): number | null {
   const v = value.trim().replace(',', '.');
   if (!/^\d{1,8}(\.\d{1,2})?$/.test(v)) return null;

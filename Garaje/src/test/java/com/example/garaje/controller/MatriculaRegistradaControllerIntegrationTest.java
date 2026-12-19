@@ -53,8 +53,6 @@ class MatriculaRegistradaControllerIntegrationTest {
         matriculaRegistradaRepository.deleteAllInBatch();
     }
 
-    // ---------- helpers ----------
-
     private String tokenFor(String username, Long uid, String role) {
         long now = System.currentTimeMillis();
         return Jwts.builder()
@@ -90,8 +88,6 @@ class MatriculaRegistradaControllerIntegrationTest {
     private JsonNode json(MvcResult result) throws Exception {
         return objectMapper.readTree(result.getResponse().getContentAsString(StandardCharsets.UTF_8));
     }
-
-    // ---------- Seguridad ----------
 
     @Test
     void actuatorHealthEsPublico() throws Exception {
@@ -163,8 +159,6 @@ class MatriculaRegistradaControllerIntegrationTest {
                 .andExpect(status().isOk());
     }
 
-    // ---------- POST /parking/matricula ----------
-
     @Test
     void createDevuelve201YNormalizaMatricula() throws Exception {
         MvcResult result = mockMvc.perform(post(BASE)
@@ -226,8 +220,6 @@ class MatriculaRegistradaControllerIntegrationTest {
                 .andExpect(jsonPath("$.status").value(400));
     }
 
-    // ---------- GET /parking/matricula, GET /parking/matricula/{id}, GET /parking/matricula/profesional/{id}[/count] ----------
-
     @Test
     void findAllYFindByIdFuncionanYDevuelven404O400() throws Exception {
         MatriculaRegistrada m1 = matriculaRegistradaRepository.saveAndFlush(new MatriculaRegistrada("1000AAA", 1L));
@@ -277,14 +269,11 @@ class MatriculaRegistradaControllerIntegrationTest {
                 .andExpect(jsonPath("$.count").value(0));
     }
 
-    // ---------- PUT /parking/matricula/{id} ----------
-
     @Test
     void updateActualizaYControlaConflictosY404() throws Exception {
         MatriculaRegistrada m1 = matriculaRegistradaRepository.saveAndFlush(new MatriculaRegistrada("1111AAA", 10L));
         matriculaRegistradaRepository.saveAndFlush(new MatriculaRegistrada("2222BBB", 20L));
 
-        // Cambio de matrícula y profesionalId con normalización
         mockMvc.perform(put(BASE + "/" + m1.getId())
                         .header("Authorization", bearerMedico())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -294,7 +283,6 @@ class MatriculaRegistradaControllerIntegrationTest {
                 .andExpect(jsonPath("$.matricula").value("9999 ZZZ"))
                 .andExpect(jsonPath("$.profesionalId").value(15));
 
-        // Misma matrícula con distinto profesionalId (no debe fallar por conflicto consigo misma)
         mockMvc.perform(put(BASE + "/" + m1.getId())
                         .header(ApiKeyAuthenticationFilter.API_KEY_HEADER, apiKey)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -302,7 +290,6 @@ class MatriculaRegistradaControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.profesionalId").value(16));
 
-        // Conflicto con otra existente
         mockMvc.perform(put(BASE + "/" + m1.getId())
                         .header("Authorization", bearerMedico())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -310,7 +297,6 @@ class MatriculaRegistradaControllerIntegrationTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409));
 
-        // ID inexistente
         mockMvc.perform(put(BASE + "/999999")
                         .header("Authorization", bearerMedico())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -318,7 +304,6 @@ class MatriculaRegistradaControllerIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
 
-        // Datos inválidos
         mockMvc.perform(put(BASE + "/" + m1.getId())
                         .header("Authorization", bearerMedico())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -327,8 +312,6 @@ class MatriculaRegistradaControllerIntegrationTest {
                 .andExpect(jsonPath("$.fieldErrors.matricula").exists())
                 .andExpect(jsonPath("$.fieldErrors.profesionalId").exists());
     }
-
-    // ---------- DELETE /parking/matricula/{id} ----------
 
     @Test
     void deleteEliminaYDevuelve204O404() throws Exception {

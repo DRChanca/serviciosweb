@@ -22,12 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * CRUD de profesionales ({@link Medico} y {@link Enfermero}). Valida los datos de entrada, la unicidad del
- * número de registro de los médicos y la vinculación opcional 1:1 con un {@link Usuario} del rol adecuado.
- * Gestiona también los coches del profesional delegando en el servicio de parking (Garaje) vía {@link ParkingClient},
- * aplicando el cupo polimórfico {@link Profesional#puedeMeterMasCoches(int)}.
- */
 @Service
 @Transactional(readOnly = true)
 public class ProfesionalService {
@@ -50,8 +44,6 @@ public class ProfesionalService {
         this.usuarioRepository = usuarioRepository;
         this.parkingClient = parkingClient;
     }
-
-    // ---------- create ----------
 
     @Transactional
     public Medico createMedico(String nombre, String numeroRegistro, Long usuarioId) {
@@ -82,8 +74,6 @@ public class ProfesionalService {
         }
         return enfermeroRepository.saveAndFlush(new Enfermero(nombreTrimmed, usuario));
     }
-
-    // ---------- lecturas ----------
 
     public Profesional findById(Long id) {
         requireId(id, "id");
@@ -116,8 +106,6 @@ public class ProfesionalService {
         return profesionalRepository.findByNombreContainingIgnoreCase(requireText(nombre, "nombre"));
     }
 
-    // ---------- update ----------
-
     @Transactional
     public Medico updateMedico(Long id, String nombre, String numeroRegistro, Long usuarioId) {
         requireId(id, "id");
@@ -149,8 +137,6 @@ public class ProfesionalService {
         throw new IllegalStateException("Tipo de profesional no soportado: " + existente.getClass().getSimpleName());
     }
 
-    // ---------- delete ----------
-
     @Transactional
     public void delete(Long id) {
         Profesional existente = findById(id);
@@ -158,9 +144,6 @@ public class ProfesionalService {
         profesionalRepository.flush();
     }
 
-    // ---------- coches (servicio de parking) ----------
-
-    /** Registra un coche del profesional en Garaje si no supera su cupo ({@link Profesional#getMaxCoches()}). */
     public MatriculaParkingResponse anadirCoche(Long profesionalId, String matricula) {
         String matriculaNormalizada = normalizarMatricula(matricula);
         Profesional profesional = findById(profesionalId);
@@ -172,7 +155,6 @@ public class ProfesionalService {
         return parkingClient.registrarMatricula(profesionalId, matriculaNormalizada);
     }
 
-    /** Elimina de Garaje la matrícula indicada, solo si pertenece al profesional. */
     public void eliminarCoche(Long profesionalId, String matricula) {
         String matriculaNormalizada = normalizarMatricula(matricula);
         findById(profesionalId);
@@ -200,8 +182,6 @@ public class ProfesionalService {
         findById(profesionalId);
         return parkingClient.obtenerCochesDentroPorProfesional(profesionalId);
     }
-
-    // ---------- helpers ----------
 
     private static String normalizarMatricula(String matricula) {
         if (matricula == null || matricula.isBlank()) {
@@ -233,7 +213,6 @@ public class ProfesionalService {
         return enfermeroRepository.saveAndFlush(enfermero);
     }
 
-    /** {@code null} desvincula; en otro caso exige rol compatible y que no esté vinculado a otro profesional. */
     private Usuario resolveUsuarioParaUpdate(Profesional profesional, Long usuarioId, Rol rolRequerido) {
         if (usuarioId == null) {
             return null;

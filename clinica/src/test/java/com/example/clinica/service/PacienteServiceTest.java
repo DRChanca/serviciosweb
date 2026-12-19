@@ -34,8 +34,6 @@ class PacienteServiceTest {
         return usuarioRepository.saveAndFlush(new Usuario(username, "$2a$10$hash", rol));
     }
 
-    // ---------- create ----------
-
     @Test
     void createSinUsuarioRecortaNombreYPersiste() {
         Paciente p = service.create("  Ana López  ", null);
@@ -94,8 +92,6 @@ class PacienteServiceTest {
         assertThat(pacienteRepository.count()).isEqualTo(1);
     }
 
-    // ---------- lecturas ----------
-
     @Test
     void findByIdDevuelvePacienteOLanzaErrores() {
         Paciente p = service.create("Ana", null);
@@ -146,8 +142,6 @@ class PacienteServiceTest {
         assertThatThrownBy(() -> service.findByNombre(null)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.findByNombre("  ")).isInstanceOf(IllegalArgumentException.class);
     }
-
-    // ---------- update ----------
 
     @Test
     void updateManteniendoMismoUsuario() {
@@ -233,8 +227,6 @@ class PacienteServiceTest {
         assertThat(leido.getNombre()).isEqualTo("Ana");
         assertThat(leido.getUsuario()).isNull();
     }
-
-    // ---------- delete ----------
 
     @Test
     void deleteEliminaPacienteSinTocarUsuario() {

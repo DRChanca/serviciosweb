@@ -44,7 +44,6 @@ class ClinicaDomainRepositoryTest {
     @Autowired private EntityManager em;
 
     private Paciente paciente;
-    /** Médico referenciado como {@link Profesional} para ejercitar las relaciones polimórficas. */
     private Profesional profesional;
     private Enfermero enfermero;
 
@@ -57,13 +56,10 @@ class ClinicaDomainRepositoryTest {
                 new Enfermero(" Enf. Sara Gil ", usuario("sara", Rol.ENFERMERO)));
     }
 
-    // ---------- helpers ----------
-
     private Usuario usuario(String username, Rol rol) {
         return usuarioRepository.saveAndFlush(new Usuario(username, "$2a$10$hash", rol));
     }
 
-    /** Las relaciones {@code @ManyToOne(LAZY)} devuelven un proxy de {@link Profesional}; se resuelve la subclase real. */
     private static Object real(Profesional p) {
         return Hibernate.unproxy(p);
     }
@@ -81,7 +77,6 @@ class ClinicaDomainRepositoryTest {
                 .stream().map(Object::toString).toList();
     }
 
-    /** Las excepciones de los callbacks JPA pueden llegar envueltas por Spring; se busca en la cadena de causas. */
     private static void assertRejectedWithIllegalArgument(ThrowingCallable call, String fragment) {
         Throwable thrown = catchThrowable(call);
         assertThat(thrown).as("se esperaba una excepción").isNotNull();
@@ -92,8 +87,6 @@ class ClinicaDomainRepositoryTest {
         assertThat(t).as("cadena de causas de %s", thrown).isInstanceOf(IllegalArgumentException.class);
         assertThat(t.getMessage()).contains(fragment);
     }
-
-    // ---------- Esquema exacto ----------
 
     @Test
     void lasTablasTienenExactamenteLasColumnasAprobadas() {
@@ -121,8 +114,6 @@ class ClinicaDomainRepositoryTest {
         assertThat(Profesional.class).isAssignableFrom(Medico.class);
         assertThat(Profesional.class).isAssignableFrom(Enfermero.class);
     }
-
-    // ---------- Límite de coches (polimorfismo) ----------
 
     @Test
     void limiteDeCochesEsPolimorfico() {
@@ -158,8 +149,6 @@ class ClinicaDomainRepositoryTest {
         assertThat(medico.puedeMeterMasCoches(1)).isTrue();
         assertThat(enf.puedeMeterMasCoches(1)).isFalse();
     }
-
-    // ---------- Usuario ----------
 
     @Test
     void usuarioSePersisteConUsernameNormalizadoYRolComoTexto() {
@@ -200,8 +189,6 @@ class ClinicaDomainRepositoryTest {
         assertThatThrownBy(() -> usuarioRepository.saveAndFlush(new Usuario("sinrol", "$2a$10$hash", null)))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
-
-    // ---------- Paciente / Profesional (Medico, Enfermero) ----------
 
     @Test
     void pacienteMedicoYEnfermeroSePersistenNormalizados() {
@@ -382,8 +369,6 @@ class ClinicaDomainRepositoryTest {
         assertThatThrownBy(() -> medicoRepository.flush()).isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    // ---------- Nomina ----------
-
     @Test
     void nominasPersistenYSeConsultanPorProfesional() {
         Profesional otro = enfermero;
@@ -421,8 +406,6 @@ class ClinicaDomainRepositoryTest {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    // ---------- Tratamiento ----------
-
     @Test
     void tratamientosConLosTresEstadosYConsultasDerivadas() {
         Paciente otroPaciente = pacienteRepository.saveAndFlush(new Paciente("Otro paciente", null));
@@ -438,7 +421,7 @@ class ClinicaDomainRepositoryTest {
         Tratamiento leido = tratamientoRepository.findById(enCurso.getId()).orElseThrow();
         assertThat(real(leido.getProfesional())).isInstanceOf(Medico.class);
         assertThat(leido.getNombre()).isEqualTo("Fisioterapia");
-        assertThat(leido.getEstado()).isEqualTo(EstadoTratamiento.EN_CURSO); // valor por defecto
+        assertThat(leido.getEstado()).isEqualTo(EstadoTratamiento.EN_CURSO);
         assertThat(leido.getPaciente().getId()).isEqualTo(paciente.getId());
         assertThat(leido.getProfesional().getId()).isEqualTo(profesional.getId());
 
@@ -491,8 +474,6 @@ class ClinicaDomainRepositoryTest {
         assertThatThrownBy(() -> tratamientoRepository.saveAndFlush(new Tratamiento("X", null, paciente)))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
-
-    // ---------- Cita ----------
 
     @Test
     void citasPersistenConFechaYSeConsultanOrdenadas() {

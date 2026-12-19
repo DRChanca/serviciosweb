@@ -1,8 +1,4 @@
-// Contrato de /api/v1/clinica (docs/requisitos.md §4). Los nombres siguen los DTO del backend.
-
-/** `yyyy-MM-ddTHH:mm:ss[.fffffffff]`, hora de pared sin zona. Ver src/lib/dates.ts. */
 export type LocalDateTime = string;
-/** `yyyy-MM-dd`. */
 export type LocalDate = string;
 
 export type Rol = 'PACIENTE' | 'MEDICO' | 'ENFERMERO';
@@ -13,8 +9,6 @@ export const ROLES: readonly Rol[] = ['PACIENTE', 'MEDICO', 'ENFERMERO'];
 export const STAFF_ROLES: readonly Rol[] = ['MEDICO', 'ENFERMERO'];
 export const ESTADOS_TRATAMIENTO: readonly EstadoTratamiento[] = ['EN_CURSO', 'PARADO', 'FINALIZADO'];
 
-// ---- Auth ----
-
 export interface UserProfileResponse {
   id: number;
   username: string;
@@ -24,7 +18,6 @@ export interface UserProfileResponse {
 export interface AuthResponse {
   accessToken: string;
   tokenType: string;
-  /** Segundos. */
   expiresIn: number;
   user: UserProfileResponse;
 }
@@ -39,11 +32,8 @@ export interface RegisterRequest {
   password: string;
   rol: Rol;
   nombre?: string;
-  /** Solo con rol MEDICO; con otro rol no debe enviarse. */
   numeroRegistro?: string;
 }
-
-// ---- Pacientes ----
 
 export interface PacienteRequest {
   nombre: string;
@@ -56,8 +46,6 @@ export interface PacienteResponse {
   nombre: string;
   usuarioId: number | null;
 }
-
-// ---- Profesionales ----
 
 export interface CreateMedicoRequest {
   nombre: string;
@@ -72,7 +60,6 @@ export interface CreateEnfermeroRequest {
 
 export interface UpdateProfesionalRequest {
   nombre: string;
-  /** Obligatorio en médicos; null en enfermeros. */
   numeroRegistro: string | null;
   /** Obligatorio en el tipo a propósito: omitirlo desvincula la cuenta. */
   usuarioId: number | null;
@@ -86,8 +73,6 @@ export interface ProfesionalResponse {
   maxCoches: number;
   usuarioId: number | null;
 }
-
-// ---- Coches y parking (siempre del profesional autenticado) ----
 
 export interface AddCocheRequest {
   matricula: string;
@@ -103,11 +88,8 @@ export interface EstanciaParkingResponse {
   id: number;
   matricula: string;
   horaLlegada: LocalDateTime;
-  /** null mientras el coche sigue dentro. */
   horaSalida: LocalDateTime | null;
 }
-
-// ---- Citas ----
 
 export interface CreateCitaRequest {
   profesionalId: number;
@@ -116,7 +98,6 @@ export interface CreateCitaRequest {
 
 export interface UpdateCitaRequest {
   profesionalId: number;
-  /** Obligatorio para el personal; el backend lo ignora si edita un paciente. */
   pacienteId?: number | null;
   fecha: LocalDateTime;
 }
@@ -128,12 +109,9 @@ export interface CitaResponse {
   fecha: LocalDateTime;
 }
 
-// ---- Tratamientos ----
-
 export interface CreateTratamientoRequest {
   nombre: string;
   pacienteId: number;
-  /** Por defecto EN_CURSO. */
   estado?: EstadoTratamiento | null;
 }
 
@@ -153,8 +131,6 @@ export interface TratamientoResponse {
   estado: EstadoTratamiento;
 }
 
-// ---- Nóminas ----
-
 export interface NominaRequest {
   dineroAlMes: number;
   profesionalId: number;
@@ -165,8 +141,6 @@ export interface NominaResponse {
   dineroAlMes: number;
   profesionalId: number;
 }
-
-// ---- Errores ----
 
 export interface ApiErrorBody {
   timestamp: string;

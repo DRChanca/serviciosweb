@@ -7,9 +7,7 @@ interface ToastItem {
 }
 
 export interface ToastApi {
-  /** Éxito: sustantivo y participio («Cita creada»). Desaparece a los 4 s. */
   success: (message: string) => void;
-  /** Error persistente hasta que se cierra. */
   error: (message: string) => void;
 }
 

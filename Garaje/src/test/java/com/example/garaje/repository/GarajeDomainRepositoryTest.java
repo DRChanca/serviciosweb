@@ -26,8 +26,6 @@ class GarajeDomainRepositoryTest {
     @Autowired private EstanciaRepository estanciaRepository;
     @Autowired private EntityManager em;
 
-    // ---------- helpers ----------
-
     private void clear() {
         em.flush();
         em.clear();
@@ -41,7 +39,6 @@ class GarajeDomainRepositoryTest {
                 .stream().map(Object::toString).toList();
     }
 
-    /** Las excepciones de los callbacks JPA pueden llegar envueltas por Spring; se busca en la cadena de causas. */
     private static void assertRejectedWithIllegalArgument(ThrowingCallable call, String fragment) {
         Throwable thrown = catchThrowable(call);
         assertThat(thrown).as("se esperaba una excepción").isNotNull();
@@ -53,8 +50,6 @@ class GarajeDomainRepositoryTest {
         assertThat(t.getMessage()).contains(fragment);
     }
 
-    // ---------- esquema ----------
-
     @Test
     void lasTablasTienenExactamenteLasColumnasAcordadas() {
         assertThat(columnas("matriculas_registradas"))
@@ -62,8 +57,6 @@ class GarajeDomainRepositoryTest {
         assertThat(columnas("estancias"))
                 .containsExactlyInAnyOrder("id", "matricula", "hora_llegada", "hora_salida");
     }
-
-    // ---------- MatriculaRegistrada ----------
 
     @Test
     void matriculaSeNormalizaYSeBuscaSinDistinguirMayusculas() {
@@ -142,8 +135,6 @@ class GarajeDomainRepositoryTest {
         clear();
         assertThat(matriculaRepository.findById(m.getId()).orElseThrow().getMatricula()).isEqualTo("5678 XYZ");
     }
-
-    // ---------- Estancia ----------
 
     @Test
     void estanciaSeNormalizaYSeCreaConElCocheDentro() {
